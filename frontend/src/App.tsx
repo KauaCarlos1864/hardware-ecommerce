@@ -79,6 +79,7 @@ export default function App() {
   const [reviewError, setReviewError] = useState('');
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
 
+  // Estados do catálogo, busca, carrinho e chat flutuante
   const [products, setProducts] = useState<Product[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('todos');
@@ -89,6 +90,8 @@ export default function App() {
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   async function fetchProducts() {
     const res = await fetch(`${API_URL}/api/products`);
@@ -386,12 +389,16 @@ export default function App() {
           </h1>
 
           <div className="flex items-center gap-3">
-            <div className="rounded-full bg-slate-800 px-4 py-1.5 text-sm font-medium">
+            <button
+              type="button"
+              onClick={() => setIsCartOpen(true)}
+              className="rounded-full bg-slate-800 px-4 py-1.5 text-sm font-medium transition hover:bg-slate-700"
+            >
               Carrinho: {cart.items.reduce((acc, item) => acc + item.quantity, 0)} itens ·{' '}
               <span className="text-emerald-400">
                 R$ {cart.total.toFixed(2).replace('.', ',')}
               </span>
-            </div>
+            </button>
 
             {user ? (
               <div className="flex items-center gap-3 rounded-full border border-slate-700 bg-slate-800/80 px-4 py-1.5 text-sm">
@@ -419,9 +426,9 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 p-6 lg:grid-cols-3">
-        {/* Coluna 1 e 2: Catálogo de Hardware */}
-        <section className="lg:col-span-2">
+      <main className="mx-auto max-w-7xl p-6">
+        {/* Catálogo de Hardware em largura total */}
+        <section>
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-lg font-semibold text-slate-200">Catálogo de Hardware</h2>
 
@@ -462,7 +469,7 @@ export default function App() {
               Nenhum produto encontrado para "{searchQuery}".
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filteredProducts.map((product) => (
                 <div
                   key={product.id}
@@ -534,42 +541,59 @@ export default function App() {
             </div>
           )}
         </section>
+      </main>
 
-        {/* Coluna 3: Carrinho + Chat do Agente */}
-        <aside className="flex flex-col gap-6">
-          {/* Carrinho */}
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-            <h2 className="mb-3 text-lg font-semibold text-slate-200">Seu Carrinho</h2>
-            {!user ? (
-              <p className="text-sm text-slate-400">
-                <button
-                  onClick={() => setShowAuthModal(true)}
-                  className="text-cyan-400 underline hover:text-cyan-300"
-                >
-                  Faça login
-                </button>{' '}
-                para ver e gerenciar seu carrinho.
-              </p>
-            ) : cart.items.length === 0 ? (
-              <p className="text-sm text-slate-500">Carrinho vazio.</p>
-            ) : (
-              <ul className="space-y-2">
-                {cart.items.map((item) => (
-                  <li
-                    key={item.productId}
-                    className="flex items-center justify-between rounded-lg bg-slate-800/60 px-3 py-2 text-sm"
+      {/* Drawer lateral do Carrinho */}
+      {isCartOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm">
+          <div className="flex h-full w-full max-w-sm flex-col border-l border-slate-800 bg-slate-900 p-5 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
+              <h2 className="text-lg font-semibold text-white">Seu Carrinho</h2>
+              <button
+                type="button"
+                onClick={() => setIsCartOpen(false)}
+                className="text-slate-400 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto">
+              {!user ? (
+                <p className="text-sm text-slate-400">
+                  <button
+                    onClick={() => {
+                      setIsCartOpen(false);
+                      setShowAuthModal(true);
+                    }}
+                    className="text-cyan-400 underline hover:text-cyan-300"
                   >
-                    <div>
-                      <p className="font-medium text-white">{item.name}</p>
-                      <p className="text-xs text-slate-400">Qtd: {item.quantity}</p>
-                    </div>
-                    <span className="font-semibold text-emerald-400">
-                      R$ {item.subtotal.toFixed(2).replace('.', ',')}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+                    Faça login
+                  </button>{' '}
+                  para ver e gerenciar seu carrinho.
+                </p>
+              ) : cart.items.length === 0 ? (
+                <p className="text-sm text-slate-500">Carrinho vazio.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {cart.items.map((item) => (
+                    <li
+                      key={item.productId}
+                      className="flex items-center justify-between rounded-lg bg-slate-800/60 px-3 py-2 text-sm"
+                    >
+                      <div>
+                        <p className="font-medium text-white">{item.name}</p>
+                        <p className="text-xs text-slate-400">Qtd: {item.quantity}</p>
+                      </div>
+                      <span className="font-semibold text-emerald-400">
+                        R$ {item.subtotal.toFixed(2).replace('.', ',')}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
             <div className="mt-4 flex items-center justify-between border-t border-slate-800 pt-3 font-bold">
               <span>Total</span>
               <span className="text-emerald-400">
@@ -577,26 +601,40 @@ export default function App() {
               </span>
             </div>
           </div>
+        </div>
+      )}
 
-          {/* Chat do Agente */}
-          <div className="flex h-[460px] flex-col rounded-xl border border-slate-800 bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+      {/* Widget flutuante do Agente Personal Shopper */}
+      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+        {isChatOpen && (
+          <div className="flex h-[480px] w-[360px] max-w-[92vw] flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/60 px-4 py-3">
               <div>
-                <h2 className="font-semibold text-cyan-400">Agente Personal Shopper</h2>
-                <p className="text-xs text-slate-400">
+                <h2 className="text-sm font-semibold text-cyan-400">Agente Personal Shopper</h2>
+                <p className="text-[11px] text-slate-400">
                   {user
-                    ? 'Busca no PostgreSQL e altera o carrinho em tempo real'
-                    : 'Faça login para conversar com o agente'}
+                    ? 'Online · Consulta estoque e compatibilidade'
+                    : 'Faça login para conversar'}
                 </p>
               </div>
-              {user && messages.length > 1 && (
+              <div className="flex items-center gap-2">
+                {user && messages.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={handleClearHistory}
+                    className="rounded-lg border border-slate-700 px-2 py-1 text-[11px] text-slate-300 hover:border-rose-500/50 hover:text-rose-300"
+                  >
+                    Limpar
+                  </button>
+                )}
                 <button
-                  onClick={handleClearHistory}
-                  className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:border-rose-500/50 hover:text-rose-300"
+                  type="button"
+                  onClick={() => setIsChatOpen(false)}
+                  className="text-slate-400 hover:text-white"
                 >
-                  Limpar
+                  ✕
                 </button>
-              )}
+              </div>
             </div>
 
             <div className="flex-1 space-y-3 overflow-y-auto p-4">
@@ -657,22 +695,28 @@ export default function App() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={
-                  user ? 'Ex: Quero uma GPU até R$ 2100...' : 'Entre na sua conta para enviar...'
-                }
+                placeholder={user ? 'Ex: Quero uma GPU até R$ 2100...' : 'Entre para enviar...'}
                 className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-500"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
+                className="rounded-lg bg-cyan-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
               >
                 {user ? 'Enviar' : 'Entrar'}
               </button>
             </form>
           </div>
-        </aside>
-      </main>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setIsChatOpen((prev) => !prev)}
+          className="flex items-center gap-2 rounded-full bg-cyan-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-950/50 transition hover:bg-cyan-500"
+        >
+          <span>{isChatOpen ? 'Fechar Assistente' : 'Assistente IA'}</span>
+        </button>
+      </div>
 
       {/* Modal de Produto + Avaliações */}
       {selectedProduct && (
@@ -693,7 +737,7 @@ export default function App() {
               </button>
             </div>
 
-            <div className="overflow-y-auto space-y-6 p-6">
+            <div className="space-y-6 overflow-y-auto p-6">
               {/* Detalhes principais */}
               <div className="flex flex-col gap-4 sm:flex-row">
                 <div className="h-44 w-full shrink-0 overflow-hidden rounded-xl bg-slate-800 sm:w-56">
