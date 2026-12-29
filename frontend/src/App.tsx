@@ -66,6 +66,75 @@ export default function App() {
     }
   }
 
+  async function handleAddToCart(productId: number, quantity = 1) {
+    if (!token) {
+      openLoginModal();
+      return;
+    }
+
+    const res = await fetch(`${API_URL}/api/cart/items`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ productId, quantity }),
+    });
+
+    if (res.status === 401) {
+      handleLogout();
+      openLoginModal();
+      return;
+    }
+
+    if (res.ok) {
+      await fetchCart(token);
+      setIsCartOpen(true);
+    }
+  }
+
+  async function handleUpdateCartQuantity(productId: number, quantity: number) {
+    if (!token) return;
+
+    const res = await fetch(`${API_URL}/api/cart/items/${productId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ quantity }),
+    });
+
+    if (res.status === 401) {
+      handleLogout();
+      openLoginModal();
+      return;
+    }
+
+    if (res.ok) {
+      await fetchCart(token);
+    }
+  }
+
+  async function handleRemoveFromCart(productId: number) {
+    if (!token) return;
+
+    const res = await fetch(`${API_URL}/api/cart/items/${productId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (res.status === 401) {
+      handleLogout();
+      openLoginModal();
+      return;
+    }
+
+    if (res.ok) {
+      await fetchCart(token);
+    }
+  }
+
   async function fetchHistory(currentToken: string) {
     const res = await fetch(`${API_URL}/api/agent/history`, {
       headers: { Authorization: `Bearer ${currentToken}` },
@@ -322,13 +391,20 @@ export default function App() {
                 onRequireAuth={openLoginModal}
                 onLogout={handleLogout}
                 onRefreshProducts={fetchProducts}
+                onAddToCart={handleAddToCart}
               />
             }
           />
           <Route
             path="/carrinho"
             element={
-              <CartPage user={user} cart={cart} onRequireAuth={openLoginModal} />
+              <CartPage
+                user={user}
+                cart={cart}
+                onRequireAuth={openLoginModal}
+                onUpdateQuantity={handleUpdateCartQuantity}
+                onRemoveItem={handleRemoveFromCart}
+              />
             }
           />
         </Routes>
@@ -451,19 +527,52 @@ export default function App() {
               ) : cart.items.length === 0 ? (
                 <p className="text-sm text-slate-500">Carrinho vazio.</p>
               ) : (
-                <ul className="space-y-2">
+                <ul className="space-y-3">
                   {cart.items.map((item) => (
                     <li
                       key={item.productId}
-                      className="flex items-center justify-between rounded-lg bg-slate-800/60 px-3 py-2 text-sm"
+                      className="rounded-lg bg-slate-800/60 p-3 text-sm"
                     >
-                      <div>
+                      <div className="flex items-start justify-between gap-2">
                         <p className="font-medium text-white">{item.name}</p>
-                        <p className="text-xs text-slate-400">Qtd: {item.quantity}</p>
+                        <span className="shrink-0 font-semibold text-emerald-400">
+                          R$ {item.subtotal.toFixed(2).replace('.', ',')}
+                        </span>
                       </div>
-                      <span className="font-semibold text-emerald-400">
-                        R$ {item.subtotal.toFixed(2).replace('.', ',')}
-                      </span>
+
+                      <div className="mt-2 flex items-center justify-between">
+                        <div className="flex items-center overflow-hidden rounded border border-slate-700 bg-slate-950">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleUpdateCartQuantity(item.productId, item.quantity - 1)
+                            }
+                            className="px-2 py-0.5 text-xs text-slate-300 hover:bg-slate-800"
+                          >
+                            -
+                          </button>
+                          <span className="px-2.5 text-xs font-medium text-white">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleUpdateCartQuantity(item.productId, item.quantity + 1)
+                            }
+                            className="px-2 py-0.5 text-xs text-slate-300 hover:bg-slate-800"
+                          >
+                            +
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveFromCart(item.productId)}
+                          className="text-xs font-medium text-rose-400 hover:text-rose-300"
+                        >
+                          Remover
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -496,7 +605,7 @@ export default function App() {
         className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3"
       >
         {isChatOpen && (
-          <div className="flex h-[480px] w-[360px] max-w-[92vw] flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+          <div className="flex h-120 w-90 max-w-[92vw] flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/60 px-4 py-3">
               <div>
                 <h2 className="text-sm font-semibold text-cyan-400">Agente Personal Shopper</h2>

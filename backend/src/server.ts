@@ -186,6 +186,140 @@ app.get('/api/cart', authMiddleware, async (req: AuthRequest, res) => {
   res.json({ items: result.rows, total });
 });
 
+app.post('/api/cart/items', authMiddleware, async (req: AuthRequest, res) => {
+  try {
+    const userId = req.userId!;
+    const productId = Number(req.body.productId);
+    const quantity = Number(req.body.quantity ?? 1);
+
+    if (!Number.isInteger(productId) || productId <= 0) {
+      return res.status(400).json({ error: 'ID de produto inválido.' });
+    }
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      return res.status(400).json({ error: 'Quantidade deve ser um inteiro positivo.' });
+    }
+
+    const cartRes = await pool.query(
+      `INSERT INTO carts (user_id)
+       VALUES ($1)
+       ON CONFLICT (user_id) DO UPDATE SET user_id = EXCLUDED.user_id
+       RETURNING id`,
+      [userId]
+    );
+    const cartId = cartRes.rows[0].id;
+
+    const prodRes = await pool.query(
+      'SELECT stock_qty FROM products WHERE id = $1',
+      [productId]
+    );
+    if (prodRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Produto não encontrado.' });
+    }
+    const stockQty = prodRes.rows[0].stock_qty;
+
+    const existingRes = await pool.query(
+      'SELECT quantity FROM cart_items WHERE cart_id = $1 AND product_id = $2',
+      [cartId, productId]
+    );
+    const currentQty = existingRes.rows[0]?.quantity ?? 0;
+    const newQty = Math.min(currentQty + quantity, stockQty);
+
+    if (newQty <= 0) {
+      return res.status(400).json({ error: 'Produto sem estoque disponível.' });
+    }
+
+    await pool.query(
+      `INSERT INTO cart_items (cart_id, product_id, quantity)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (cart_id, product_id)
+       DO UPDATE SET quantity = $3`,
+      [cartId, productId, newQty]
+    );
+
+    return res.status(201).json({ success: true, quantity: newQty });
+  } catch (err) {
+    console.error('Erro ao adicionar ao carrinho:', err);
+    return res.status(500).json({ error: 'Erro interno ao adicionar item ao carrinho.' });
+  }
+});
+
+app.patch('/api/cart/items/:productId', authMiddleware, async (req: AuthRequest, res) => {
+  try {
+    const userId = req.userId!;
+    const productId = Number(req.params.productId);
+    const quantity = Number(req.body.quantity);
+
+    if (!Number.isInteger(productId) || productId <= 0) {
+      return res.status(400).json({ error: 'ID de produto inválido.' });
+    }
+    if (!Number.isInteger(quantity)) {
+      return res.status(400).json({ error: 'Quantidade inválida.' });
+    }
+
+    const cartRes = await pool.query('SELECT id FROM carts WHERE user_id = $1', [userId]);
+    if (cartRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Carrinho não encontrado.' });
+    }
+    const cartId = cartRes.rows[0].id;
+
+    if (quantity <= 0) {
+      await pool.query(
+        'DELETE FROM cart_items WHERE cart_id = $1 AND product_id = $2',
+        [cartId, productId]
+      );
+      return res.json({ success: true, removed: true });
+    }
+
+    const prodRes = await pool.query(
+      'SELECT stock_qty FROM products WHERE id = $1',
+      [productId]
+    );
+    if (prodRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Produto não encontrado.' });
+    }
+    const finalQty = Math.min(quantity, prodRes.rows[0].stock_qty);
+
+    await pool.query(
+      `UPDATE cart_items
+       SET quantity = $3
+       WHERE cart_id = $1 AND product_id = $2`,
+      [cartId, productId, finalQty]
+    );
+
+    return res.json({ success: true, quantity: finalQty });
+  } catch (err) {
+    console.error('Erro ao atualizar quantidade:', err);
+    return res.status(500).json({ error: 'Erro interno ao atualizar carrinho.' });
+  }
+});
+
+app.delete('/api/cart/items/:productId', authMiddleware, async (req: AuthRequest, res) => {
+  try {
+    const userId = req.userId!;
+    const productId = Number(req.params.productId);
+
+    if (!Number.isInteger(productId) || productId <= 0) {
+      return res.status(400).json({ error: 'ID de produto inválido.' });
+    }
+
+    const cartRes = await pool.query('SELECT id FROM carts WHERE user_id = $1', [userId]);
+    if (cartRes.rows.length === 0) {
+      return res.json({ success: true });
+    }
+    const cartId = cartRes.rows[0].id;
+
+    await pool.query(
+      'DELETE FROM cart_items WHERE cart_id = $1 AND product_id = $2',
+      [cartId, productId]
+    );
+
+    return res.json({ success: true });
+  } catch (err) {
+    console.error('Erro ao remover item:', err);
+    return res.status(500).json({ error: 'Erro interno ao remover item do carrinho.' });
+  }
+});
+
 app.post('/api/agent/chat', authMiddleware, async (req: AuthRequest, res) => {
   try {
     const userId = req.userId!;

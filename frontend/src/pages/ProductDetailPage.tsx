@@ -15,6 +15,7 @@ interface ProductDetailPageProps {
   onRequireAuth: () => void;
   onLogout: () => void;
   onRefreshProducts: () => Promise<void>;
+  onAddToCart: (productId: number, quantity?: number) => Promise<void>;
 }
 
 export function ProductDetailPage({
@@ -24,10 +25,12 @@ export function ProductDetailPage({
   onRequireAuth,
   onLogout,
   onRefreshProducts,
+  onAddToCart,
 }: ProductDetailPageProps) {
   const { id } = useParams();
   const product = products.find((p) => p.id === Number(id));
 
+  const [qty, setQty] = useState(1);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(false);
   const [newRating, setNewRating] = useState(5);
@@ -50,6 +53,7 @@ export function ProductDetailPage({
 
   useEffect(() => {
     if (product) {
+      setQty(1);
       fetchReviews(product.id);
     }
   }, [product?.id]);
@@ -175,9 +179,38 @@ export function ProductDetailPage({
               R$ {product.price.toFixed(2).replace('.', ',')}
             </p>
             <p className="mt-1 text-xs text-slate-400">
-              Estoque disponível: {product.stockQty} un. · Peça ao Assistente IA para
-              adicionar ao carrinho e checar compatibilidade.
+              Estoque disponível: {product.stockQty} un. · Ou peça ao Assistente IA para
+              adicionar e checar compatibilidade.
             </p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <div className="flex items-center overflow-hidden rounded-lg border border-slate-700 bg-slate-950">
+                <button
+                  type="button"
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  className="px-3 py-2 text-sm text-slate-300 hover:bg-slate-800"
+                >
+                  -
+                </button>
+                <span className="px-3 text-sm font-medium text-white">{qty}</span>
+                <button
+                  type="button"
+                  onClick={() => setQty((q) => Math.min(product.stockQty, q + 1))}
+                  className="px-3 py-2 text-sm text-slate-300 hover:bg-slate-800"
+                >
+                  +
+                </button>
+              </div>
+
+              <button
+                type="button"
+                disabled={product.stockQty === 0}
+                onClick={() => onAddToCart(product.id, qty)}
+                className="flex-1 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+              >
+                {product.stockQty === 0 ? 'Sem estoque' : 'Adicionar ao carrinho'}
+              </button>
+            </div>
           </div>
         </div>
       </div>
