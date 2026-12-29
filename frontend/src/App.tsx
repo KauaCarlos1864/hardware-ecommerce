@@ -426,9 +426,65 @@ export default function App() {
         </div>
       </header>
 
+      {/* Hero Banner */}
+      <section className="border-b border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-cyan-950/40">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 py-12 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <span className="inline-block rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-300">
+              Hardware Store + Gemini AI
+            </span>
+            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Monte seu PC com compatibilidade verificada por uma agente pessoal.
+            </h2>
+            <p className="mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">
+              Explore processadores, placas-mãe, placas de vídeo, memórias e SSDs. Nosso
+              Personal Shopper consulta o estoque em tempo real e verifica socket, DDR e
+              compatibilidade antes de adicionar ao carrinho.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="rounded-lg bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-500"
+              >
+                Explorar catálogo
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsChatOpen(true)}
+                className="rounded-lg border border-slate-700 bg-slate-900/80 px-5 py-2.5 text-sm font-semibold text-slate-100 transition hover:border-cyan-500/60 hover:text-cyan-300"
+              >
+                Falar com o Assistente IA
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+              <p className="text-2xl font-bold text-cyan-400">{products.length}</p>
+              <p className="mt-1 text-xs text-slate-400">Produtos em catálogo</p>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+              <p className="text-2xl font-bold text-emerald-400">Smart</p>
+              <p className="mt-1 text-xs text-slate-400">Checagem de socket &amp; DDR</p>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+              <p className="text-2xl font-bold text-amber-400">1–5★</p>
+              <p className="mt-1 text-xs text-slate-400">Avaliações dos clientes</p>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+              <p className="text-2xl font-bold text-white">24/7</p>
+              <p className="mt-1 text-xs text-slate-400">Personal Shopper IA</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <main className="mx-auto max-w-7xl p-6">
         {/* Catálogo de Hardware em largura total */}
-        <section>
+        <section id="catalogo" className="scroll-mt-6">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-lg font-semibold text-slate-200">Catálogo de Hardware</h2>
 
@@ -543,6 +599,104 @@ export default function App() {
         </section>
       </main>
 
+      {/* Footer */}
+      <footer className="mt-12 border-t border-slate-800 bg-slate-900/60">
+        <div className="mx-auto max-w-7xl px-6 py-10">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+            {/* Coluna 1: Categorias */}
+            <div>
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
+                Categorias
+              </h3>
+              <ul className="mt-3 space-y-2 text-sm text-slate-400">
+                {categories.map((cat) => (
+                  <li key={cat}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory(cat);
+                        document
+                          .getElementById('catalogo')
+                          ?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className="capitalize transition hover:text-cyan-400"
+                    >
+                      {cat === 'todos' ? 'Todos os produtos' : cat.replace(/-/g, ' ')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Coluna 2: Minha Conta */}
+            <div>
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
+                Minha Conta
+              </h3>
+              <ul className="mt-3 space-y-2 text-sm text-slate-400">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setIsCartOpen(true)}
+                    className="transition hover:text-cyan-400"
+                  >
+                    Seu carrinho
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setIsChatOpen(true)}
+                    className="transition hover:text-cyan-400"
+                  >
+                    Assistente Personal Shopper
+                  </button>
+                </li>
+                <li>
+                  {user ? (
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="transition hover:text-rose-400"
+                    >
+                      Sair da conta ({user.name})
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode('login');
+                        setAuthError('');
+                        setShowAuthModal(true);
+                      }}
+                      className="transition hover:text-cyan-400"
+                    >
+                      Entrar / Cadastrar
+                    </button>
+                  )}
+                </li>
+              </ul>
+            </div>
+
+            {/* Coluna 3: Sobre o Projeto */}
+            <div>
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
+                Sobre o Projeto
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-slate-400">
+                E-commerce demonstrativo de hardware construído com React, TypeScript,
+                Node.js, Express, PostgreSQL e integração com Gemini AI (@google/genai)
+                com memória persistente e checagem de compatibilidade.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-8 border-t border-slate-800 pt-6 text-center text-xs text-slate-500">
+            © 2026 Hardware Store + AI Agent · Projeto de portfólio desenvolvido por Kauã.
+          </div>
+        </div>
+      </footer>
+
       {/* Drawer lateral do Carrinho */}
       {isCartOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm">
@@ -605,7 +759,11 @@ export default function App() {
       )}
 
       {/* Widget flutuante do Agente Personal Shopper */}
-      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+      <div
+        onMouseEnter={() => setIsChatOpen(true)}
+        onMouseLeave={() => setIsChatOpen(false)}
+        className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3"
+      >
         {isChatOpen && (
           <div className="flex h-[480px] w-[360px] max-w-[92vw] flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/60 px-4 py-3">
@@ -712,8 +870,9 @@ export default function App() {
         <button
           type="button"
           onClick={() => setIsChatOpen((prev) => !prev)}
-          className="flex items-center gap-2 rounded-full bg-cyan-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-950/50 transition hover:bg-cyan-500"
+          className="flex items-center gap-2.5 rounded-full bg-cyan-600 px-7 py-4 text-base font-bold text-white shadow-xl shadow-cyan-950/60 transition hover:scale-105 hover:bg-cyan-500"
         >
+          <span className="text-xl">💬</span>
           <span>{isChatOpen ? 'Fechar Assistente' : 'Assistente IA'}</span>
         </button>
       </div>
