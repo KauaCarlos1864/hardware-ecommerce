@@ -19,6 +19,16 @@ app.use(express.json());
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
 
+// --- Helper simples de estimativa de prazo por CEP ---
+function estimateDeliveryDaysByCep(rawCep: string): number {
+  const digits = rawCep.replace(/\D/g, '');
+  if (digits.startsWith('0')) return 2; // Grande SP
+  if (digits.startsWith('1')) return 4; // Interior SP
+  if (digits.startsWith('2') || digits.startsWith('3')) return 5; // RJ / ES / MG
+  if (digits.startsWith('8') || digits.startsWith('9')) return 6; // Sul
+  return 8; // Demais regiões
+}
+
 // --- Rotas de Autenticação (Públicas) ---
 
 app.post('/api/auth/register', async (req, res) => {
@@ -395,6 +405,268 @@ app.delete('/api/cart/items/:productId', authMiddleware, async (req: AuthRequest
     return res.status(500).json({ error: 'Erro interno ao remover item do carrinho.' });
   }
 });
+
+// --- Rotas de Pedidos (Checkout) ---
+
+app.post('/api/orders', authMiddleware, async (req: AuthRequest, res) => {
+  const userId = req.userId!;
+  const { shippingCep, shippingCity, shippingState, shippingAddress } = req.body ?? {};
+
+  const cepDigits = typeof shippingCep === 'string' ? shippingCep.replace(/\D/g, '') : '';
+  if (cepDigits.length !== 8) {
+    return res.status(400).json({ error: 'Informe um CEP válido com 8 dígitos.' });
+  }
+
+  const formattedCep = `${cepDigits.slice(0, 5)}-${cepDigits.slice(5)}`;
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    // Busca os itens do carrinho travando as linhas de products (evita corrida de estoque)
+    const cartRes = await client.query(
+      `SELECT
+         c.id AS "cartId",
+         ci.product_id AS "productId",
+         ci.quantity,
+         p.name,
+         p.price::float AS price,
+         p.stock_qty AS "stockQty"
+       FROM carts c
+       JOIN cart_items ci ON ci.cart_id = c.id
+       JOIN products p ON p.id = ci.product_id
+       WHERE c.user_id = $1
+       FOR UPDATE OF p`,
+      [userId]
+    );
+
+    if (cartRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Seu carrinho está vazio.' });
+    }
+
+    // Valida estoque de cada item
+    for (const item of cartRes.rows) {
+      if (item.quantity > item.stockQty) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({
+          error: `Estoque insuficiente para "${item.name}". Disponível: ${item.stockQty} un.`,
+        });
+      }
+    }
+
+    // Calcula total no servidor (nunca confia em valor vindo do frontend)
+    const totalAmount = Number(
+      cartRes.rows
+        .reduce((acc, item) => acc + item.price * item.quantity, 0)
+        .toFixed(2)
+    );
+
+    const estimatedDays = estimateDeliveryDaysByCep(cepDigits);
+    const estimatedDate = new Date();
+    estimatedDate.setDate(estimatedDate.getDate() + estimatedDays);
+    const estimatedDateIso = estimatedDate.toISOString().slice(0, 10);
+
+    // Cria o pedido
+    const orderRes = await client.query(
+      `INSERT INTO orders (
+         user_id,
+         status,
+         total_amount,
+         shipping_cep,
+         shipping_city,
+         shipping_state,
+         shipping_address,
+         estimated_delivery_days,
+         estimated_delivery_date
+       )
+       VALUES ($1, 'confirmed', $2, $3, $4, $5, $6, $7, $8)
+       RETURNING
+         id,
+         status,
+         total_amount::float AS "totalAmount",
+         shipping_cep AS "shippingCep",
+         shipping_city AS "shippingCity",
+         shipping_state AS "shippingState",
+         shipping_address AS "shippingAddress",
+         estimated_delivery_days AS "estimatedDeliveryDays",
+         estimated_delivery_date AS "estimatedDeliveryDate",
+         created_at AS "createdAt"`,
+      [
+        userId,
+        totalAmount,
+        formattedCep,
+        typeof shippingCity === 'string' && shippingCity.trim() ? shippingCity.trim() : null,
+        typeof shippingState === 'string' && shippingState.trim()
+          ? shippingState.trim().slice(0, 2).toUpperCase()
+          : null,
+        typeof shippingAddress === 'string' && shippingAddress.trim()
+          ? shippingAddress.trim()
+          : null,
+        estimatedDays,
+        estimatedDateIso,
+      ]
+    );
+
+    const order = orderRes.rows[0];
+
+    // Insere order_items e atualiza estoque/vendidos em products
+    for (const item of cartRes.rows) {
+      await client.query(
+        `INSERT INTO order_items (order_id, product_id, quantity, unit_price)
+         VALUES ($1, $2, $3, $4)`,
+        [order.id, item.productId, item.quantity, item.price]
+      );
+
+      await client.query(
+        `UPDATE products
+         SET stock_qty = stock_qty - $1,
+             sold_count = sold_count + $1
+         WHERE id = $2`,
+        [item.quantity, item.productId]
+      );
+    }
+
+    // Limpa o carrinho do usuário
+    const cartId = cartRes.rows[0].cartId;
+    await client.query('DELETE FROM cart_items WHERE cart_id = $1', [cartId]);
+
+    await client.query('COMMIT');
+
+    return res.status(201).json({
+      order: {
+        ...order,
+        items: cartRes.rows.map((item) => ({
+          productId: item.productId,
+          name: item.name,
+          quantity: item.quantity,
+          unitPrice: item.price,
+          subtotal: Number((item.price * item.quantity).toFixed(2)),
+        })),
+      },
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error('Erro ao finalizar pedido:', err);
+    return res.status(500).json({ error: 'Erro interno ao finalizar o pedido.' });
+  } finally {
+    client.release();
+  }
+});
+
+app.get('/api/orders', authMiddleware, async (req: AuthRequest, res) => {
+  try {
+    const userId = req.userId!;
+    const ordersRes = await pool.query(
+      `SELECT
+         id,
+         status,
+         total_amount::float AS "totalAmount",
+         shipping_cep AS "shippingCep",
+         shipping_city AS "shippingCity",
+         shipping_state AS "shippingState",
+         shipping_address AS "shippingAddress",
+         estimated_delivery_days AS "estimatedDeliveryDays",
+         estimated_delivery_date AS "estimatedDeliveryDate",
+         created_at AS "createdAt"
+       FROM orders
+       WHERE user_id = $1
+       ORDER BY created_at DESC`,
+      [userId]
+    );
+
+    const itemsRes = await pool.query(
+      `SELECT
+         oi.order_id AS "orderId",
+         oi.product_id AS "productId",
+         p.name,
+         p.image_url AS "imageUrl",
+         oi.quantity,
+         oi.unit_price::float AS "unitPrice",
+         (oi.unit_price * oi.quantity)::float AS subtotal
+       FROM order_items oi
+       JOIN orders o ON o.id = oi.order_id
+       JOIN products p ON p.id = oi.product_id
+       WHERE o.user_id = $1
+       ORDER BY oi.id ASC`,
+      [userId]
+    );
+
+    const itemsByOrder = new Map<number, typeof itemsRes.rows>();
+    for (const item of itemsRes.rows) {
+      const list = itemsByOrder.get(item.orderId) ?? [];
+      list.push(item);
+      itemsByOrder.set(item.orderId, list);
+    }
+
+    const orders = ordersRes.rows.map((order) => ({
+      ...order,
+      items: itemsByOrder.get(order.id) ?? [],
+    }));
+
+    return res.json(orders);
+  } catch (err) {
+    console.error('Erro ao listar pedidos:', err);
+    return res.status(500).json({ error: 'Erro interno ao carregar pedidos.' });
+  }
+});
+
+app.get('/api/orders/:id', authMiddleware, async (req: AuthRequest, res) => {
+  try {
+    const userId = req.userId!;
+    const orderId = Number(req.params.id);
+
+    if (!Number.isInteger(orderId) || orderId <= 0) {
+      return res.status(400).json({ error: 'ID de pedido inválido.' });
+    }
+
+    const orderRes = await pool.query(
+      `SELECT
+         id,
+         status,
+         total_amount::float AS "totalAmount",
+         shipping_cep AS "shippingCep",
+         shipping_city AS "shippingCity",
+         shipping_state AS "shippingState",
+         shipping_address AS "shippingAddress",
+         estimated_delivery_days AS "estimatedDeliveryDays",
+         estimated_delivery_date AS "estimatedDeliveryDate",
+         created_at AS "createdAt"
+       FROM orders
+       WHERE id = $1 AND user_id = $2`,
+      [orderId, userId]
+    );
+
+    if (orderRes.rows.length === 0) {
+      return res.status(404).json({ error: 'Pedido não encontrado.' });
+    }
+
+    const itemsRes = await pool.query(
+      `SELECT
+         oi.product_id AS "productId",
+         p.name,
+         p.image_url AS "imageUrl",
+         oi.quantity,
+         oi.unit_price::float AS "unitPrice",
+         (oi.unit_price * oi.quantity)::float AS subtotal
+       FROM order_items oi
+       JOIN products p ON p.id = oi.product_id
+       WHERE oi.order_id = $1
+       ORDER BY oi.id ASC`,
+      [orderId]
+    );
+
+    return res.json({
+      ...orderRes.rows[0],
+      items: itemsRes.rows,
+    });
+  } catch (err) {
+    console.error('Erro ao buscar pedido:', err);
+    return res.status(500).json({ error: 'Erro interno ao carregar pedido.' });
+  }
+});
+
+// --- Rotas do Agente Personal Shopper ---
 
 app.post('/api/agent/chat', authMiddleware, async (req: AuthRequest, res) => {
   try {
