@@ -436,7 +436,6 @@ app.post('/api/orders', authMiddleware, async (req: AuthRequest, res) => {
   try {
     await client.query('BEGIN');
 
-    // Busca os itens do carrinho travando as linhas de products (evita corrida de estoque)
     const cartRes = await client.query(
       `SELECT
          c.id AS "cartId",
@@ -458,7 +457,6 @@ app.post('/api/orders', authMiddleware, async (req: AuthRequest, res) => {
       return res.status(400).json({ error: 'Seu carrinho está vazio.' });
     }
 
-    // Valida estoque de cada item
     for (const item of cartRes.rows) {
       if (item.quantity > item.stockQty) {
         await client.query('ROLLBACK');
@@ -468,7 +466,6 @@ app.post('/api/orders', authMiddleware, async (req: AuthRequest, res) => {
       }
     }
 
-    // Calcula total no servidor (nunca confia em valor vindo do frontend)
     const totalAmount = Number(
       cartRes.rows
         .reduce((acc, item) => acc + item.price * item.quantity, 0)
@@ -480,7 +477,6 @@ app.post('/api/orders', authMiddleware, async (req: AuthRequest, res) => {
     estimatedDate.setDate(estimatedDate.getDate() + estimatedDays);
     const estimatedDateIso = estimatedDate.toISOString().slice(0, 10);
 
-    // Cria o pedido
     const orderRes = await client.query(
       `INSERT INTO orders (
          user_id,
@@ -503,7 +499,7 @@ app.post('/api/orders', authMiddleware, async (req: AuthRequest, res) => {
          shipping_state AS "shippingState",
          shipping_address AS "shippingAddress",
          estimated_delivery_days AS "estimatedDeliveryDays",
-         estimated_delivery_date AS "estimatedDeliveryDate",
+         TO_CHAR(estimated_delivery_date, 'YYYY-MM-DD') AS "estimatedDeliveryDate",
          created_at AS "createdAt"`,
       [
         userId,
@@ -523,7 +519,6 @@ app.post('/api/orders', authMiddleware, async (req: AuthRequest, res) => {
 
     const order = orderRes.rows[0];
 
-    // Insere order_items e atualiza estoque/vendidos em products
     for (const item of cartRes.rows) {
       await client.query(
         `INSERT INTO order_items (order_id, product_id, quantity, unit_price)
@@ -540,7 +535,6 @@ app.post('/api/orders', authMiddleware, async (req: AuthRequest, res) => {
       );
     }
 
-    // Limpa o carrinho do usuário
     const cartId = cartRes.rows[0].cartId;
     await client.query('DELETE FROM cart_items WHERE cart_id = $1', [cartId]);
 
@@ -580,7 +574,7 @@ app.get('/api/orders', authMiddleware, async (req: AuthRequest, res) => {
          shipping_state AS "shippingState",
          shipping_address AS "shippingAddress",
          estimated_delivery_days AS "estimatedDeliveryDays",
-         estimated_delivery_date AS "estimatedDeliveryDate",
+         TO_CHAR(estimated_delivery_date, 'YYYY-MM-DD') AS "estimatedDeliveryDate",
          created_at AS "createdAt"
        FROM orders
        WHERE user_id = $1
@@ -643,7 +637,7 @@ app.get('/api/orders/:id', authMiddleware, async (req: AuthRequest, res) => {
          shipping_state AS "shippingState",
          shipping_address AS "shippingAddress",
          estimated_delivery_days AS "estimatedDeliveryDays",
-         estimated_delivery_date AS "estimatedDeliveryDate",
+         TO_CHAR(estimated_delivery_date, 'YYYY-MM-DD') AS "estimatedDeliveryDate",
          created_at AS "createdAt"
        FROM orders
        WHERE id = $1 AND user_id = $2`,
@@ -678,6 +672,7 @@ app.get('/api/orders/:id', authMiddleware, async (req: AuthRequest, res) => {
     return res.status(500).json({ error: 'Erro interno ao carregar pedido.' });
   }
 });
+
 
 // --- Rotas do Agente Personal Shopper ---
 
