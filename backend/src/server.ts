@@ -37,6 +37,11 @@ function estimateDeliveryDaysByCep(rawCep: string): number {
   return 8; // Demais regiões
 }
 
+// --- Health Check (Keep-alive) ---
+app.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
 // --- Rotas de Autenticação (Públicas) ---
 
 app.post('/api/auth/register', async (req, res) => {
