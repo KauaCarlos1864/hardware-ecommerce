@@ -14,7 +14,15 @@ import {
 import { authMiddleware, AuthRequest } from './middlewares/auth.middleware';
 
 const app = express();
-app.use(cors());
+app.use(
+  cors({
+    origin: [
+      'http://localhost:5173',
+      'https://hardware-ecommerce-chi.vercel.app',
+    ],
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
