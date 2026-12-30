@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { ScrollToTop } from './components/ScrollToTop';
 import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import {
@@ -334,7 +335,8 @@ export default function App() {
   const cartCount = cart.items.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
+    <div className="flex min-h-screen flex-col bg-surface text-slate-100">
+      <ScrollToTop />
       {/* Header estilo E-commerce */}
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-surface shadow-lg">
         {/* Linha principal */}
@@ -369,7 +371,19 @@ export default function App() {
               aria-label="Buscar"
               className="flex items-center justify-center border-l border-slate-200 px-4 text-slate-600 hover:bg-slate-100 hover:text-brand"
             >
-              🔍
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
             </button>
           </form>
 
@@ -521,7 +535,6 @@ export default function App() {
         </div>
       </header>
 
-
       {/* Conteúdo das rotas */}
       <div className="flex-1">
         <Routes>
@@ -558,10 +571,15 @@ export default function App() {
             element={
               <CartPage
                 user={user}
+                token={token}
                 cart={cart}
                 onRequireAuth={openLoginModal}
                 onUpdateQuantity={handleUpdateCartQuantity}
                 onRemoveItem={handleRemoveFromCart}
+                onOrderCreated={async () => {
+                  if (token) await fetchCart(token);
+                  await fetchProducts();
+                }}
               />
             }
           />
@@ -590,14 +608,14 @@ export default function App() {
               </h3>
               <ul className="mt-3 space-y-2 text-sm text-slate-400">
                 <li>
-                  <Link to="/produtos" className="transition hover:text-cyan-400">
+                  <Link to="/produtos" className="transition hover:text-brand-light">
                     Todos os produtos
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/produtos?departamento=hardware"
-                    className="transition hover:text-cyan-400"
+                    className="transition hover:text-brand-light"
                   >
                     Hardware
                   </Link>
@@ -605,7 +623,7 @@ export default function App() {
                 <li>
                   <Link
                     to="/produtos?departamento=armazenamento"
-                    className="transition hover:text-cyan-400"
+                    className="transition hover:text-brand-light"
                   >
                     Armazenamento
                   </Link>
@@ -613,7 +631,7 @@ export default function App() {
                 <li>
                   <Link
                     to="/produtos?departamento=perifericos"
-                    className="transition hover:text-cyan-400"
+                    className="transition hover:text-brand-light"
                   >
                     Periféricos
                   </Link>
@@ -621,7 +639,7 @@ export default function App() {
                 <li>
                   <Link
                     to="/produtos?departamento=outros"
-                    className="transition hover:text-cyan-400"
+                    className="transition hover:text-brand-light"
                   >
                     Outros
                   </Link>
@@ -635,7 +653,7 @@ export default function App() {
               </h3>
               <ul className="mt-3 space-y-2 text-sm text-slate-400">
                 <li>
-                  <Link to="/carrinho" className="transition hover:text-cyan-400">
+                  <Link to="/carrinho" className="transition hover:text-brand-light">
                     Seu carrinho
                   </Link>
                 </li>
@@ -643,7 +661,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setIsChatOpen(true)}
-                    className="transition hover:text-cyan-400"
+                    className="transition hover:text-brand-light"
                   >
                     Assistente Personal Shopper
                   </button>
@@ -661,7 +679,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={openLoginModal}
-                      className="transition hover:text-cyan-400"
+                      className="transition hover:text-brand-light"
                     >
                       Entrar / Cadastrar
                     </button>
@@ -711,7 +729,7 @@ export default function App() {
                       setIsCartOpen(false);
                       openLoginModal();
                     }}
-                    className="text-cyan-400 underline hover:text-cyan-300"
+                    className="text-brand-soft underline hover:text-brand-light"
                   >
                     Faça login
                   </button>{' '}
@@ -734,7 +752,7 @@ export default function App() {
                       </div>
 
                       <div className="mt-2 flex items-center justify-between">
-                        <div className="flex items-center overflow-hidden rounded border border-slate-700 bg-slate-950">
+                        <div className="flex items-center overflow-hidden rounded border border-slate-700 bg-surface">
                           <button
                             type="button"
                             onClick={() =>
@@ -782,7 +800,7 @@ export default function App() {
               <Link
                 to="/carrinho"
                 onClick={() => setIsCartOpen(false)}
-                className="block w-full rounded-lg bg-cyan-600 py-2 text-center text-sm font-medium text-white hover:bg-cyan-500"
+                className="block w-full rounded-lg bg-brand py-2 text-center text-sm font-medium text-white hover:bg-brand-hover"
               >
                 Ver página do carrinho
               </Link>
@@ -799,9 +817,9 @@ export default function App() {
       >
         {isChatOpen && (
           <div className="flex h-120 w-90 max-w-[92vw] flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/60 px-4 py-3">
+            <div className="flex items-center justify-between border-b border-slate-800 bg-surface/60 px-4 py-3">
               <div>
-                <h2 className="text-sm font-semibold text-cyan-400">Agente Personal Shopper</h2>
+                <h2 className="text-sm font-semibold text-brand-light">Agente Personal Shopper</h2>
                 <p className="text-[11px] text-slate-400">
                   {user
                     ? 'Online · Consulta estoque e compatibilidade'
@@ -832,14 +850,16 @@ export default function App() {
               {messages.map((msg, idx) => (
                 <div
                   key={idx}
-                  className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'
-                    }`}
+                  className={`flex flex-col ${
+                    msg.role === 'user' ? 'items-end' : 'items-start'
+                  }`}
                 >
                   <div
-                    className={`max-w-[90%] rounded-xl px-3.5 py-2 text-sm whitespace-pre-wrap ${msg.role === 'user'
-                      ? 'bg-cyan-600 text-white'
-                      : 'bg-slate-800 text-slate-100'
-                      }`}
+                    className={`max-w-[90%] rounded-xl px-3.5 py-2 text-sm whitespace-pre-wrap ${
+                      msg.role === 'user'
+                        ? 'bg-brand text-white'
+                        : 'bg-slate-800 text-slate-100'
+                    }`}
                   >
                     {msg.role === 'assistant' ? (
                       <ReactMarkdown
@@ -885,12 +905,12 @@ export default function App() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={user ? 'Ex: Quero uma GPU até R$ 2100...' : 'Entre para enviar...'}
-                className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-500"
+                className="flex-1 rounded-lg border border-slate-700 bg-surface px-3 py-2 text-sm text-white outline-none focus:border-brand-soft"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="rounded-lg bg-cyan-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
+                className="rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
               >
                 {user ? 'Enviar' : 'Entrar'}
               </button>
@@ -906,8 +926,6 @@ export default function App() {
           <span className="text-xl">💬</span>
           <span>{isChatOpen ? 'Fechar Assistente' : 'Assistente IA'}</span>
         </button>
-
-
       </div>
 
       {/* Modal de Login / Cadastro */}
@@ -941,7 +959,7 @@ export default function App() {
                     required
                     value={authName}
                     onChange={(e) => setAuthName(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-500"
+                    className="w-full rounded-lg border border-slate-700 bg-surface px-3 py-2 text-sm text-white outline-none focus:border-brand-soft"
                     placeholder="Seu nome"
                   />
                 </div>
@@ -954,7 +972,7 @@ export default function App() {
                   required
                   value={authEmail}
                   onChange={(e) => setAuthEmail(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-500"
+                  className="w-full rounded-lg border border-slate-700 bg-surface px-3 py-2 text-sm text-white outline-none focus:border-brand-soft"
                   placeholder="voce@exemplo.com"
                 />
               </div>
@@ -967,7 +985,7 @@ export default function App() {
                   minLength={6}
                   value={authPassword}
                   onChange={(e) => setAuthPassword(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-cyan-500"
+                  className="w-full rounded-lg border border-slate-700 bg-surface px-3 py-2 text-sm text-white outline-none focus:border-brand-soft"
                   placeholder="Mínimo 6 caracteres"
                 />
               </div>
@@ -975,7 +993,7 @@ export default function App() {
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full rounded-lg bg-cyan-600 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
+                className="w-full rounded-lg bg-brand py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
               >
                 {authLoading
                   ? 'Aguarde...'
@@ -993,7 +1011,7 @@ export default function App() {
                   setAuthMode(authMode === 'login' ? 'register' : 'login');
                   setAuthError('');
                 }}
-                className="text-cyan-400 underline hover:text-cyan-300"
+                className="text-brand-soft underline hover:text-brand-light"
               >
                 {authMode === 'login' ? 'Cadastre-se' : 'Faça login'}
               </button>
