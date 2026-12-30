@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Roboto", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand: #663399;
+  --color-brand-hover: #7c3aed;
+  --color-brand-soft: #a78bfa;
+  --color-brand-light: #c4b5fd;
+  --color-brand-dark: #3b1d5e;
+  --color-surface: #0b0714;
+}
+
+body {
+  font-family: "Roboto", ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--color-surface);
+  color: #f1f5f9;
+}
+
 @layer base {
   button:not(:disabled),
   a[href],

@@ -8,6 +8,8 @@ interface HomePageProps {
   onOpenChat: () => void;
 }
 
+const PROMO_DISCOUNTS = [20, 15, 25, 18];
+
 export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
   const featured = products.slice(0, 4);
   const featuredIds = new Set(featured.map((p) => p.id));
@@ -30,10 +32,10 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
   return (
     <div>
       {/* Hero Banner */}
-      <section className="border-b border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-cyan-950/40">
+      <section className="border-b border-slate-800 bg-gradient-to-br from-slate-900 via-surface to-brand-dark/50">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 py-12 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <span className="inline-block rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-300">
+            <span className="inline-block rounded-full border border-brand-soft/30 bg-brand/20 px-3 py-1 text-xs font-medium text-brand-light">
               Hardware Store + Gemini AI
             </span>
             <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
@@ -47,14 +49,14 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 to="/produtos"
-                className="rounded-lg bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-500"
+                className="rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover"
               >
                 Explorar catálogo
               </Link>
               <button
                 type="button"
                 onClick={onOpenChat}
-                className="rounded-lg border border-slate-700 bg-slate-900/80 px-5 py-2.5 text-sm font-semibold text-slate-100 transition hover:border-cyan-500/60 hover:text-cyan-300"
+                className="rounded-lg border border-slate-700 bg-slate-900/80 px-5 py-2.5 text-sm font-semibold text-slate-100 transition hover:border-brand-soft/60 hover:text-brand-light"
               >
                 Falar com o Assistente IA
               </button>
@@ -63,7 +65,7 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-              <p className="text-2xl font-bold text-cyan-400">{products.length}</p>
+              <p className="text-2xl font-bold text-brand-soft">{products.length}</p>
               <p className="mt-1 text-xs text-slate-400">Produtos em catálogo</p>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
@@ -95,7 +97,7 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
                 <Link
                   key={cat}
                   to={`/produtos?categoria=${encodeURIComponent(cat)}`}
-                  className="rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium uppercase tracking-wide text-slate-200 transition hover:border-cyan-500 hover:text-cyan-300"
+                  className="rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium uppercase tracking-wide text-slate-200 transition hover:border-brand-hover hover:text-brand-light"
                 >
                   {cat.replace(/-/g, ' ')}
                 </Link>
@@ -109,14 +111,18 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
             <h2 className="text-lg font-semibold text-slate-200">Promoções</h2>
             <Link
               to="/produtos"
-              className="text-sm font-medium text-cyan-400 hover:text-cyan-300"
+              className="text-sm font-medium text-brand-soft hover:text-brand-light"
             >
               Ver todos →
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {promotions.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {promotions.map((product, index) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                discountPercent={PROMO_DISCOUNTS[index % PROMO_DISCOUNTS.length]}
+              />
             ))}
           </div>
         </section>
@@ -127,7 +133,7 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
             <h2 className="text-lg font-semibold text-slate-200">Custo-benefício</h2>
             <Link
               to="/produtos"
-              className="text-sm font-medium text-cyan-400 hover:text-cyan-300"
+              className="text-sm font-medium text-brand-soft hover:text-brand-light"
             >
               Ver todos →
             </Link>
@@ -145,7 +151,7 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
             <h2 className="text-lg font-semibold text-slate-200">Destaques</h2>
             <Link
               to="/produtos"
-              className="text-sm font-medium text-cyan-400 hover:text-cyan-300"
+              className="text-sm font-medium text-brand-soft hover:text-brand-light"
             >
               Ver todos →
             </Link>

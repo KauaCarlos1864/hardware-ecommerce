@@ -102,13 +102,13 @@ export function CatalogPage({ products }: CatalogPageProps) {
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Buscar peça (ex: Ryzen, RTX, AM5...)"
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white outline-none focus:border-cyan-500 sm:w-64"
+            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white outline-none focus:border-brand-soft sm:w-64"
           />
 
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 outline-none focus:border-cyan-500"
+            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 outline-none focus:border-brand-soft"
           >
             <option value="default">Ordenar: Padrão</option>
             <option value="price-asc">Menor preço</option>
@@ -129,8 +129,8 @@ export function CatalogPage({ products }: CatalogPageProps) {
             onClick={handleClearFilters}
             className={`rounded-full px-4 py-2 text-xs font-medium uppercase tracking-wide transition ${
               selectedDepartment === 'todos' && selectedCategory === 'todos'
-                ? 'border border-cyan-500 bg-cyan-600/20 text-cyan-300'
-                : 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-cyan-500 hover:text-cyan-300'
+                ? 'border border-brand-soft bg-brand/25 text-brand-light'
+                : 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-brand-hover hover:text-brand-light'
             }`}
           >
             Todos
@@ -145,8 +145,8 @@ export function CatalogPage({ products }: CatalogPageProps) {
                 onClick={() => handleSelectCategory(cat)}
                 className={`rounded-full px-4 py-2 text-xs font-medium uppercase tracking-wide transition ${
                   isActive
-                    ? 'border border-cyan-500 bg-cyan-600/20 text-cyan-300'
-                    : 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-cyan-500 hover:text-cyan-300'
+                    ? 'border border-brand-soft bg-brand/25 text-brand-light'
+                    : 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-brand-hover hover:text-brand-light'
                 }`}
               >
                 {cat.replace(/-/g, ' ')}

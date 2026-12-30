@@ -336,7 +336,7 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
       {/* Header estilo E-commerce */}
-      <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950 shadow-lg">
+      <header className="sticky top-0 z-30 border-b border-slate-800 bg-surface shadow-lg">
         {/* Linha principal */}
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
           {/* Logo */}
@@ -344,11 +344,11 @@ export default function App() {
             to="/"
             className="flex shrink-0 items-center gap-2 text-xl font-extrabold tracking-tight text-white"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-600 text-lg text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-lg text-white">
               ⚡
             </span>
             <span>
-              Hardware<span className="text-cyan-400">Store</span>
+              Hardware<span className="text-brand-soft">Store</span>
             </span>
           </Link>
 
@@ -367,7 +367,7 @@ export default function App() {
             <button
               type="submit"
               aria-label="Buscar"
-              className="flex items-center justify-center border-l border-slate-200 px-4 text-slate-600 hover:bg-slate-100 hover:text-cyan-600"
+              className="flex items-center justify-center border-l border-slate-200 px-4 text-slate-600 hover:bg-slate-100 hover:text-brand"
             >
               🔍
             </button>
@@ -380,7 +380,7 @@ export default function App() {
                 <Link
                   to="/perfil"
                   title="Meu Perfil"
-                  className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-slate-700 bg-slate-800 text-base hover:border-cyan-500"
+                  className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-slate-700 bg-slate-800 text-base hover:border-brand-soft"
                 >
                   {user.avatarUrl ? (
                     <img
@@ -397,7 +397,7 @@ export default function App() {
                   <div className="flex items-center gap-2">
                     <Link
                       to="/perfil"
-                      className="font-semibold text-white hover:text-cyan-400"
+                      className="font-semibold text-white hover:text-brand-light"
                     >
                       {user.name}
                     </Link>
@@ -422,7 +422,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={openLoginModal}
-                      className="underline transition hover:text-cyan-400"
+                      className="underline transition hover:text-brand-light"
                     >
                       Entre
                     </button>{' '}
@@ -430,7 +430,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={openRegisterModal}
-                      className="underline transition hover:text-cyan-400"
+                      className="underline transition hover:text-brand-light"
                     >
                       Cadastre-se
                     </button>
@@ -469,7 +469,7 @@ export default function App() {
               onClick={() => setIsChatOpen(true)}
               aria-label="Assistência"
               title="Assistência"
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-xl text-slate-200 hover:bg-slate-800 hover:text-cyan-400"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-xl text-slate-200 hover:bg-slate-800 hover:text-brand-light"
             >
               🎧
             </button>
@@ -482,7 +482,7 @@ export default function App() {
             <nav className="flex flex-wrap items-center gap-2 text-xs font-medium">
               <Link
                 to="/produtos"
-                className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 font-semibold text-white hover:border-cyan-500 hover:text-cyan-300"
+                className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 font-semibold text-white hover:border-brand-hover hover:text-brand-light"
               >
                 Departamentos
               </Link>
@@ -494,25 +494,25 @@ export default function App() {
               </Link>
               <Link
                 to="/produtos?departamento=hardware"
-                className="rounded-md px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-cyan-300"
+                className="rounded-md px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-brand-light"
               >
                 Hardware
               </Link>
               <Link
                 to="/produtos?departamento=armazenamento"
-                className="rounded-md px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-cyan-300"
+                className="rounded-md px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-brand-light"
               >
                 Armazenamento
               </Link>
               <Link
                 to="/produtos?departamento=perifericos"
-                className="rounded-md px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-cyan-300"
+                className="rounded-md px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-brand-light"
               >
                 Periféricos
               </Link>
               <Link
                 to="/produtos?departamento=outros"
-                className="rounded-md px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-cyan-300"
+                className="rounded-md px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-brand-light"
               >
                 Outros
               </Link>
@@ -520,6 +520,7 @@ export default function App() {
           </div>
         </div>
       </header>
+
 
       {/* Conteúdo das rotas */}
       <div className="flex-1">
@@ -682,7 +683,7 @@ export default function App() {
           </div>
 
           <div className="mt-8 border-t border-slate-800 pt-6 text-center text-xs text-slate-500">
-            © 2026 Hardware Store + AI Agent · Projeto de portfólio desenvolvido por Kauã.
+            © 2026 Hardware Store + AI Agent · Projeto de portfólio desenvolvido por KauaCarlos1864.
           </div>
         </div>
       </footer>
@@ -831,16 +832,14 @@ export default function App() {
               {messages.map((msg, idx) => (
                 <div
                   key={idx}
-                  className={`flex flex-col ${
-                    msg.role === 'user' ? 'items-end' : 'items-start'
-                  }`}
+                  className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'
+                    }`}
                 >
                   <div
-                    className={`max-w-[90%] rounded-xl px-3.5 py-2 text-sm whitespace-pre-wrap ${
-                      msg.role === 'user'
-                        ? 'bg-cyan-600 text-white'
-                        : 'bg-slate-800 text-slate-100'
-                    }`}
+                    className={`max-w-[90%] rounded-xl px-3.5 py-2 text-sm whitespace-pre-wrap ${msg.role === 'user'
+                      ? 'bg-cyan-600 text-white'
+                      : 'bg-slate-800 text-slate-100'
+                      }`}
                   >
                     {msg.role === 'assistant' ? (
                       <ReactMarkdown
@@ -902,11 +901,13 @@ export default function App() {
         <button
           type="button"
           onClick={() => setIsChatOpen((prev) => !prev)}
-          className="flex items-center gap-2.5 rounded-full bg-cyan-600 px-7 py-4 text-base font-bold text-white shadow-xl shadow-cyan-950/60 transition hover:scale-105 hover:bg-cyan-500"
+          className="flex items-center gap-2.5 rounded-full bg-brand px-7 py-4 text-base font-bold text-white transition hover:scale-105 hover:bg-brand-hover"
         >
           <span className="text-xl">💬</span>
           <span>{isChatOpen ? 'Fechar Assistente' : 'Assistente IA'}</span>
         </button>
+
+
       </div>
 
       {/* Modal de Login / Cadastro */}

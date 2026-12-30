@@ -4,13 +4,19 @@ import { StarRating } from './StarRating';
 
 interface ProductCardProps {
   product: Product;
+  discountPercent?: number;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, discountPercent }: ProductCardProps) {
+  const hasDiscount = typeof discountPercent === 'number' && discountPercent > 0;
+  const originalPrice = hasDiscount
+    ? product.price / (1 - discountPercent / 100)
+    : null;
+
   return (
     <Link
       to={`/produto/${product.id}`}
-      className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-800 bg-slate-900 transition hover:border-cyan-500/60"
+      className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-800 bg-slate-900 transition hover:border-brand-soft/60"
     >
       <div>
         <div className="relative h-40 w-full overflow-hidden bg-slate-800">
@@ -25,9 +31,14 @@ export function ProductCard({ product }: ProductCardProps) {
               Sem imagem
             </div>
           )}
-          <span className="absolute left-3 top-3 rounded bg-slate-900/90 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-cyan-300 backdrop-blur">
+          <span className="absolute left-3 top-3 rounded bg-slate-900/90 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-brand-light backdrop-blur">
             {product.category}
           </span>
+          {hasDiscount && (
+            <span className="absolute right-3 top-3 rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white shadow">
+              -{discountPercent}%
+            </span>
+          )}
         </div>
 
         <div className="p-4">
@@ -51,10 +62,17 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-slate-800 px-4 py-3">
-        <span className="text-lg font-bold text-emerald-400">
-          R$ {product.price.toFixed(2).replace('.', ',')}
-        </span>
+      <div className="flex items-end justify-between border-t border-slate-800 px-4 py-3">
+        <div>
+          {originalPrice !== null && (
+            <p className="text-xs text-slate-500 line-through">
+              R$ {originalPrice.toFixed(2).replace('.', ',')}
+            </p>
+          )}
+          <span className="text-lg font-bold text-emerald-400">
+            R$ {product.price.toFixed(2).replace('.', ',')}
+          </span>
+        </div>
         <span className="text-xs text-slate-400">
           Estoque: {product.stockQty} un.
         </span>
