@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, Route, Routes } from 'react-router-dom';
+import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import {
   API_URL,
@@ -13,8 +13,12 @@ import { HomePage } from './pages/HomePage';
 import { CatalogPage } from './pages/CatalogPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { CartPage } from './pages/CartPage';
+import { ProfilePage } from './pages/ProfilePage';
 
 export default function App() {
+  const navigate = useNavigate();
+  const [headerSearch, setHeaderSearch] = useState('');
+
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
   const [user, setUser] = useState<AuthUser | null>(() => {
     const saved = localStorage.getItem('user');
@@ -41,6 +45,21 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+
+  function handleUpdateUser(updatedUser: AuthUser) {
+    setUser(updatedUser);
+    localStorage.setItem('user', JSON.stringify(updatedUser));
+  }
+
+  function handleHeaderSearch(e: FormEvent) {
+    e.preventDefault();
+    const q = headerSearch.trim();
+    if (q) {
+      navigate(`/produtos?busca=${encodeURIComponent(q)}`);
+    } else {
+      navigate('/produtos');
+    }
+  }
 
   async function fetchProducts() {
     const res = await fetch(`${API_URL}/api/products`);
@@ -206,6 +225,12 @@ export default function App() {
     setShowAuthModal(true);
   }
 
+  function openRegisterModal() {
+    setAuthMode('register');
+    setAuthError('');
+    setShowAuthModal(true);
+  }
+
   async function handleAuthSubmit(e: FormEvent) {
     e.preventDefault();
     setAuthError('');
@@ -306,60 +331,192 @@ export default function App() {
   }
 
   const categories = ['todos', ...Array.from(new Set(products.map((p) => p.category)))];
+  const cartCount = cart.items.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
-      {/* Header / Navbar */}
-      <header className="border-b border-slate-800 bg-slate-900/80 px-6 py-4 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <Link to="/" className="text-xl font-bold tracking-tight text-cyan-400">
-              Hardware Store + AI Agent
-            </Link>
+      {/* Header estilo E-commerce */}
+      <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950 shadow-lg">
+        {/* Linha principal */}
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
+          {/* Logo */}
+          <Link
+            to="/"
+            className="flex shrink-0 items-center gap-2 text-xl font-extrabold tracking-tight text-white"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-600 text-lg text-white">
+              ⚡
+            </span>
+            <span>
+              Hardware<span className="text-cyan-400">Store</span>
+            </span>
+          </Link>
 
-            <nav className="flex items-center gap-4 text-sm font-medium text-slate-300">
-              <Link to="/" className="transition hover:text-cyan-400">
-                Início
-              </Link>
-              <Link to="/produtos" className="transition hover:text-cyan-400">
-                Catálogo
-              </Link>
-              <Link to="/carrinho" className="transition hover:text-cyan-400">
-                Carrinho
-              </Link>
-            </nav>
-          </div>
+          {/* Barra de busca branca central */}
+          <form
+            onSubmit={handleHeaderSearch}
+            className="order-3 flex w-full flex-1 overflow-hidden rounded-lg bg-white shadow-sm md:order-2 md:mx-4 md:max-w-2xl"
+          >
+            <input
+              type="text"
+              value={headerSearch}
+              onChange={(e) => setHeaderSearch(e.target.value)}
+              placeholder="Buscar produtos, placas de vídeo, processadores..."
+              className="w-full px-4 py-2.5 text-sm text-slate-900 placeholder-slate-500 outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Buscar"
+              className="flex items-center justify-center border-l border-slate-200 px-4 text-slate-600 hover:bg-slate-100 hover:text-cyan-600"
+            >
+              🔍
+            </button>
+          </form>
 
-          <div className="flex items-center gap-3">
+          {/* Ações à direita: Conta, Favoritos, Carrinho, Assistência */}
+          <div className="order-2 flex items-center gap-3 md:order-3">
+            {user ? (
+              <div className="flex items-center gap-2.5 text-sm">
+                <Link
+                  to="/perfil"
+                  title="Meu Perfil"
+                  className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-slate-700 bg-slate-800 text-base hover:border-cyan-500"
+                >
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    '👤'
+                  )}
+                </Link>
+                <div className="hidden leading-tight sm:block">
+                  <p className="text-xs text-slate-400">Olá,</p>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      to="/perfil"
+                      className="font-semibold text-white hover:text-cyan-400"
+                    >
+                      {user.name}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="text-xs text-rose-400 hover:underline"
+                    >
+                      Sair
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2.5 text-left text-sm">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-800 text-base">
+                  👤
+                </span>
+                <div className="hidden leading-tight sm:block">
+                  <p className="text-xs text-slate-400">Olá,</p>
+                  <p className="font-semibold text-white">
+                    <button
+                      type="button"
+                      onClick={openLoginModal}
+                      className="underline transition hover:text-cyan-400"
+                    >
+                      Entre
+                    </button>{' '}
+                    ou{' '}
+                    <button
+                      type="button"
+                      onClick={openRegisterModal}
+                      className="underline transition hover:text-cyan-400"
+                    >
+                      Cadastre-se
+                    </button>
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Ícone de Favoritos */}
+            <button
+              type="button"
+              aria-label="Favoritos"
+              title="Favoritos"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-3xl leading-none text-slate-200 hover:bg-slate-800 hover:text-rose-400"
+            >
+              ♡
+            </button>
+
+            {/* Botão do Carrinho com badge */}
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="rounded-full bg-slate-800 px-4 py-1.5 text-sm font-medium transition hover:bg-slate-700"
+              aria-label="Abrir carrinho"
+              title="Carrinho"
+              className="relative flex h-10 w-10 items-center justify-center rounded-lg text-xl text-slate-200 hover:bg-slate-800 hover:text-white"
             >
-              Carrinho: {cart.items.reduce((acc, item) => acc + item.quantity, 0)} itens ·{' '}
-              <span className="text-emerald-400">
-                R$ {cart.total.toFixed(2).replace('.', ',')}
+              🛒
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[11px] font-bold text-white">
+                {cartCount}
               </span>
             </button>
 
-            {user ? (
-              <div className="flex items-center gap-3 rounded-full border border-slate-700 bg-slate-800/80 px-4 py-1.5 text-sm">
-                <span className="text-slate-200">Olá, {user.name}</span>
-                <button
-                  onClick={handleLogout}
-                  className="text-xs font-medium text-rose-400 hover:text-rose-300"
-                >
-                  Sair
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={openLoginModal}
-                className="rounded-full bg-cyan-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-cyan-500"
+            {/* Ícone de Assistência */}
+            <button
+              type="button"
+              onClick={() => setIsChatOpen(true)}
+              aria-label="Assistência"
+              title="Assistência"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-xl text-slate-200 hover:bg-slate-800 hover:text-cyan-400"
+            >
+              🎧
+            </button>
+          </div>
+        </div>
+
+        {/* Barra secundária de departamentos */}
+        <div className="border-t border-slate-800/80 bg-slate-900/90">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-2">
+            <nav className="flex flex-wrap items-center gap-2 text-xs font-medium">
+              <Link
+                to="/produtos"
+                className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 font-semibold text-white hover:border-cyan-500 hover:text-cyan-300"
               >
-                Entrar / Cadastrar
-              </button>
-            )}
+                Departamentos
+              </Link>
+              <Link
+                to="/"
+                className="rounded-md px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+              >
+                Início
+              </Link>
+              <Link
+                to="/produtos?departamento=hardware"
+                className="rounded-md px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-cyan-300"
+              >
+                Hardware
+              </Link>
+              <Link
+                to="/produtos?departamento=armazenamento"
+                className="rounded-md px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-cyan-300"
+              >
+                Armazenamento
+              </Link>
+              <Link
+                to="/produtos?departamento=perifericos"
+                className="rounded-md px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-cyan-300"
+              >
+                Periféricos
+              </Link>
+              <Link
+                to="/produtos?departamento=outros"
+                className="rounded-md px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-cyan-300"
+              >
+                Outros
+              </Link>
+            </nav>
           </div>
         </div>
       </header>
@@ -379,7 +536,7 @@ export default function App() {
           />
           <Route
             path="/produtos"
-            element={<CatalogPage products={products} categories={categories} />}
+            element={<CatalogPage products={products} />}
           />
           <Route
             path="/produto/:id"
@@ -407,6 +564,18 @@ export default function App() {
               />
             }
           />
+          <Route
+            path="/perfil"
+            element={
+              <ProfilePage
+                token={token}
+                user={user}
+                onRequireAuth={openLoginModal}
+                onLogout={handleLogout}
+                onUpdateUser={handleUpdateUser}
+              />
+            }
+          />
         </Routes>
       </div>
 
@@ -416,23 +585,46 @@ export default function App() {
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
             <div>
               <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
-                Categorias
+                Departamentos
               </h3>
               <ul className="mt-3 space-y-2 text-sm text-slate-400">
-                {categories.map((cat) => (
-                  <li key={cat}>
-                    <Link
-                      to={
-                        cat === 'todos'
-                          ? '/produtos'
-                          : `/produtos?categoria=${encodeURIComponent(cat)}`
-                      }
-                      className="capitalize transition hover:text-cyan-400"
-                    >
-                      {cat === 'todos' ? 'Todos os produtos' : cat.replace(/-/g, ' ')}
-                    </Link>
-                  </li>
-                ))}
+                <li>
+                  <Link to="/produtos" className="transition hover:text-cyan-400">
+                    Todos os produtos
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/produtos?departamento=hardware"
+                    className="transition hover:text-cyan-400"
+                  >
+                    Hardware
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/produtos?departamento=armazenamento"
+                    className="transition hover:text-cyan-400"
+                  >
+                    Armazenamento
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/produtos?departamento=perifericos"
+                    className="transition hover:text-cyan-400"
+                  >
+                    Periféricos
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/produtos?departamento=outros"
+                    className="transition hover:text-cyan-400"
+                  >
+                    Outros
+                  </Link>
+                </li>
               </ul>
             </div>
 

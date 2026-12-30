@@ -4,6 +4,7 @@ export interface Product {
   description: string;
   price: number;
   stockQty: number;
+  soldCount?: number;
   category: string;
   attributes: Record<string, string | number>;
   imageUrl?: string | null;
@@ -37,6 +38,8 @@ export interface AuthUser {
   id: number;
   name: string;
   email: string;
+  avatarUrl?: string | null;
+  bio?: string | null;
 }
 
 export const API_URL = 'http://localhost:3001';

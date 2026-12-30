@@ -41,7 +41,7 @@ app.post('/api/auth/register', async (req, res) => {
     const created = await pool.query(
       `INSERT INTO users (name, email, password_hash)
        VALUES ($1, $2, $3)
-       RETURNING id, name, email`,
+       RETURNING id, name, email, avatar_url AS "avatarUrl", bio`,
       [name, email, passwordHash]
     );
 
@@ -63,7 +63,9 @@ app.post('/api/auth/login', async (req, res) => {
     }
 
     const result = await pool.query(
-      'SELECT id, name, email, password_hash FROM users WHERE email = $1',
+      `SELECT id, name, email, password_hash, avatar_url AS "avatarUrl", bio
+       FROM users
+       WHERE email = $1`,
       [email]
     );
 
@@ -82,7 +84,13 @@ app.post('/api/auth/login', async (req, res) => {
 
     return res.json({
       token,
-      user: { id: user.id, name: user.name, email: user.email },
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        avatarUrl: user.avatarUrl,
+        bio: user.bio,
+      },
     });
   } catch (err) {
     console.error('Erro no login:', err);
@@ -102,10 +110,11 @@ app.get('/api/products', async (_req, res) => {
         p.description,
         p.price::float AS price,
         p.stock_qty AS "stockQty",
+        p.sold_count AS "soldCount",
         p.category,
         p.attributes,
         p.image_url AS "imageUrl",
-        COALESCE(AVG(r.rating), 0)::float AS "avgRating",
+        COALESCE(ROUND(AVG(r.rating)::numeric, 1), 0)::float AS "avgRating",
         COUNT(r.id)::int AS "reviewCount"
       FROM products p
       LEFT JOIN product_reviews r ON r.product_id = p.id
@@ -127,7 +136,7 @@ app.get('/api/products/:id/reviews', async (req, res) => {
     }
 
     const result = await pool.query(
-      `SELECT r.id, r.rating, r.comment, r.created_at AS "createdAt", u.name AS "userName"
+      `SELECT r.id, r.rating::float AS rating, r.comment, r.created_at AS "createdAt", u.name AS "userName"
        FROM product_reviews r
        JOIN users u ON u.id = r.user_id
        WHERE r.product_id = $1
@@ -143,6 +152,60 @@ app.get('/api/products/:id/reviews', async (req, res) => {
 
 // --- Rotas Protegidas (Exigem JWT) ---
 
+app.get('/api/profile', authMiddleware, async (req: AuthRequest, res) => {
+  try {
+    const userId = req.userId!;
+    const result = await pool.query(
+      `SELECT id, name, email, avatar_url AS "avatarUrl", bio
+       FROM users
+       WHERE id = $1`,
+      [userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Usuário não encontrado.' });
+    }
+
+    return res.json(result.rows[0]);
+  } catch (err) {
+    console.error('Erro ao buscar perfil:', err);
+    return res.status(500).json({ error: 'Erro interno ao carregar perfil.' });
+  }
+});
+
+app.patch('/api/profile', authMiddleware, async (req: AuthRequest, res) => {
+  try {
+    const userId = req.userId!;
+    const { name, avatarUrl, bio } = req.body;
+
+    if (!name || typeof name !== 'string' || name.trim().length < 2) {
+      return res
+        .status(400)
+        .json({ error: 'Informe um nome válido (mínimo 2 caracteres).' });
+    }
+
+    const result = await pool.query(
+      `UPDATE users
+       SET name = $1,
+           avatar_url = $2,
+           bio = $3
+       WHERE id = $4
+       RETURNING id, name, email, avatar_url AS "avatarUrl", bio`,
+      [
+        name.trim(),
+        typeof avatarUrl === 'string' && avatarUrl.trim() ? avatarUrl.trim() : null,
+        typeof bio === 'string' && bio.trim() ? bio.trim() : null,
+        userId,
+      ]
+    );
+
+    return res.json(result.rows[0]);
+  } catch (err) {
+    console.error('Erro ao atualizar perfil:', err);
+    return res.status(500).json({ error: 'Erro interno ao atualizar perfil.' });
+  }
+});
+
 app.post('/api/products/:id/reviews', authMiddleware, async (req: AuthRequest, res) => {
   try {
     const productId = Number(req.params.id);
@@ -153,8 +216,16 @@ app.post('/api/products/:id/reviews', authMiddleware, async (req: AuthRequest, r
       return res.status(400).json({ error: 'ID de produto inválido.' });
     }
 
-    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-      return res.status(400).json({ error: 'A nota deve ser um número inteiro entre 1 e 5.' });
+    const numericRating = Number(rating);
+    if (
+      !Number.isFinite(numericRating) ||
+      numericRating < 0.5 ||
+      numericRating > 5 ||
+      Math.round(numericRating * 10) % 5 !== 0
+    ) {
+      return res
+        .status(400)
+        .json({ error: 'A nota deve ser entre 0.5 e 5.0 (em passos de 0.5).' });
     }
 
     await pool.query(
@@ -162,7 +233,12 @@ app.post('/api/products/:id/reviews', authMiddleware, async (req: AuthRequest, r
        VALUES ($1, $2, $3, $4)
        ON CONFLICT (product_id, user_id)
        DO UPDATE SET rating = EXCLUDED.rating, comment = EXCLUDED.comment, created_at = CURRENT_TIMESTAMP`,
-      [productId, userId, rating, typeof comment === 'string' && comment.trim() ? comment.trim() : null]
+      [
+        productId,
+        userId,
+        numericRating,
+        typeof comment === 'string' && comment.trim() ? comment.trim() : null,
+      ]
     );
 
     return res.status(201).json({ success: true });

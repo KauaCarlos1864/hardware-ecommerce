@@ -5,8 +5,8 @@ import {
   type AuthUser,
   type Product,
   type Review,
-  renderStars,
 } from '../types';
+import { StarRating } from '../components/StarRating';
 
 interface ProductDetailPageProps {
   products: Product[];
@@ -29,6 +29,7 @@ export function ProductDetailPage({
 }: ProductDetailPageProps) {
   const { id } = useParams();
   const product = products.find((p) => p.id === Number(id));
+  const categories = Array.from(new Set(products.map((p) => p.category)));
 
   const [qty, setQty] = useState(1);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -123,6 +124,33 @@ export function ProductDetailPage({
         ← Voltar para o catálogo
       </Link>
 
+      {/* Navegue por categoria */}
+      {categories.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-lg font-semibold text-slate-200">
+            Navegue por categoria
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {categories.map((cat) => {
+              const isCurrent = product.category === cat;
+              return (
+                <Link
+                  key={cat}
+                  to={`/produtos?categoria=${encodeURIComponent(cat)}`}
+                  className={`rounded-full px-4 py-2 text-xs font-medium uppercase tracking-wide transition ${
+                    isCurrent
+                      ? 'border border-cyan-500 bg-cyan-600/20 text-cyan-300'
+                      : 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-cyan-500 hover:text-cyan-300'
+                  }`}
+                >
+                  {cat.replace(/-/g, ' ')}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Bloco principal */}
       <div className="grid grid-cols-1 gap-8 rounded-2xl border border-slate-800 bg-slate-900 p-6 md:grid-cols-2">
         <div className="flex h-72 items-center justify-center overflow-hidden rounded-xl bg-white p-4">
@@ -144,15 +172,19 @@ export function ProductDetailPage({
             </span>
             <h1 className="mt-3 text-2xl font-bold text-white">{product.name}</h1>
 
-            <div className="mt-2 flex items-center gap-2 text-sm">
-              <span className="text-amber-400">
-                {renderStars(product.avgRating ?? 0)}
-              </span>
-              <span className="text-slate-400">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-400">
+              <StarRating rating={product.avgRating ?? 0} sizeClass="text-base" />
+              <span className="font-medium text-slate-200">
                 {(product.reviewCount ?? 0) > 0
-                  ? `${(product.avgRating ?? 0).toFixed(1)} de 5 (${product.reviewCount} avaliações)`
-                  : 'Nenhuma avaliação ainda'}
+                  ? (product.avgRating ?? 0).toFixed(1)
+                  : '0.0'}
               </span>
+              <span>
+                ({product.reviewCount ?? 0}{' '}
+                {(product.reviewCount ?? 0) === 1 ? 'avaliação' : 'avaliações'})
+              </span>
+              <span className="text-slate-600">•</span>
+              <span>{product.soldCount ?? 0} vendidos</span>
             </div>
 
             <p className="mt-4 text-sm leading-relaxed text-slate-300">
@@ -237,20 +269,20 @@ export function ProductDetailPage({
                 </div>
               )}
 
-              <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    type="button"
-                    onClick={() => setNewRating(star)}
-                    className={`text-2xl transition ${
-                      star <= newRating ? 'text-amber-400' : 'text-slate-600'
-                    }`}
-                  >
-                    ★
-                  </button>
-                ))}
-                <span className="ml-2 text-xs text-slate-400">{newRating} de 5</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  type="range"
+                  min={0.5}
+                  max={5}
+                  step={0.5}
+                  value={newRating}
+                  onChange={(e) => setNewRating(Number(e.target.value))}
+                  className="w-40 accent-amber-400"
+                />
+                <StarRating rating={newRating} sizeClass="text-lg" />
+                <span className="text-xs font-medium text-slate-300">
+                  {newRating.toFixed(1)} de 5
+                </span>
               </div>
 
               <textarea
@@ -294,8 +326,9 @@ export function ProductDetailPage({
                     {new Date(rev.createdAt).toLocaleDateString('pt-BR')}
                   </span>
                 </div>
-                <div className="mt-1 text-xs text-amber-400">
-                  {renderStars(rev.rating)}
+                <div className="mt-1 flex items-center gap-1.5 text-xs">
+                  <StarRating rating={rev.rating} sizeClass="text-xs" />
+                  <span className="text-slate-400">{Number(rev.rating).toFixed(1)}</span>
                 </div>
                 {rev.comment && (
                   <p className="mt-2 text-sm text-slate-300">{rev.comment}</p>

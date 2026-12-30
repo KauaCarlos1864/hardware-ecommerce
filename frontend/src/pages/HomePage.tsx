@@ -10,6 +10,22 @@ interface HomePageProps {
 
 export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
   const featured = products.slice(0, 4);
+  const featuredIds = new Set(featured.map((p) => p.id));
+
+  // Promoções: prioriza os 4 mais baratos que não estejam em Destaques
+  const promotions = [...products]
+    .filter((p) => !featuredIds.has(p.id))
+    .sort((a, b) => a.price - b.price)
+    .slice(0, 4);
+  const promoIds = new Set(promotions.map((p) => p.id));
+
+  // Custo-benefício: 4 produtos bem avaliados/intermediários que ainda não apareceram
+  const bestValue = [...products]
+    .filter((p) => !featuredIds.has(p.id) && !promoIds.has(p.id))
+    .sort((a, b) => (b.avgRating ?? 0) - (a.avgRating ?? 0) || a.price - b.price)
+    .slice(0, 4);
+
+  const totalSold = products.reduce((acc, p) => acc + (p.soldCount ?? 0), 0);
 
   return (
     <div>
@@ -55,8 +71,8 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
               <p className="mt-1 text-xs text-slate-400">Checagem de socket &amp; DDR</p>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-              <p className="text-2xl font-bold text-amber-400">1–5★</p>
-              <p className="mt-1 text-xs text-slate-400">Avaliações dos clientes</p>
+              <p className="text-2xl font-bold text-amber-400">{totalSold}</p>
+              <p className="mt-1 text-xs text-slate-400">Unidades vendidas</p>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
               <p className="text-2xl font-bold text-white">24/7</p>
@@ -87,7 +103,43 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
           </div>
         </section>
 
-        {/* Produtos em destaque */}
+        {/* 1. Promoções */}
+        <section>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-slate-200">Promoções</h2>
+            <Link
+              to="/produtos"
+              className="text-sm font-medium text-cyan-400 hover:text-cyan-300"
+            >
+              Ver todos →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {promotions.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+
+        {/* 2. Custo-benefício */}
+        <section>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-slate-200">Custo-benefício</h2>
+            <Link
+              to="/produtos"
+              className="text-sm font-medium text-cyan-400 hover:text-cyan-300"
+            >
+              Ver todos →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {bestValue.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+
+        {/* 3. Destaques */}
         <section>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-slate-200">Destaques</h2>

@@ -5,31 +5,73 @@ import { ProductCard } from '../components/ProductCard';
 
 interface CatalogPageProps {
   products: Product[];
-  categories: string[];
 }
 
-export function CatalogPage({ products, categories }: CatalogPageProps) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialCategory = searchParams.get('categoria') ?? 'todos';
+const DEPARTMENT_GROUPS: Record<string, { label: string; categories: string[] }> = {
+  hardware: {
+    label: 'Hardware',
+    categories: ['processadores', 'placas-mae', 'placas-de-video', 'memorias', 'fontes', 'coolers'],
+  },
+  armazenamento: {
+    label: 'Armazenamento',
+    categories: ['armazenamento'],
+  },
+  perifericos: {
+    label: 'Periféricos',
+    categories: ['monitores', 'teclados', 'mouses', 'mousepads'],
+  },
+  outros: {
+    label: 'Outros',
+    categories: ['gabinetes', 'mesas'],
+  },
+};
 
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [searchQuery, setSearchQuery] = useState('');
+export function CatalogPage({ products }: CatalogPageProps) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [sortBy, setSortBy] = useState<'default' | 'price-asc' | 'price-desc' | 'rating'>(
     'default'
   );
 
-  function handleSelectCategory(cat: string) {
-    setSelectedCategory(cat);
-    if (cat === 'todos') {
-      searchParams.delete('categoria');
-    } else {
-      searchParams.set('categoria', cat);
-    }
-    setSearchParams(searchParams);
+  const selectedDepartment = searchParams.get('departamento') ?? 'todos';
+  const selectedCategory = searchParams.get('categoria') ?? 'todos';
+  const searchQuery = searchParams.get('busca') ?? '';
+
+  const categories = Array.from(new Set(products.map((p) => p.category)));
+
+  function handleClearFilters() {
+    const next = new URLSearchParams(searchParams);
+    next.delete('departamento');
+    next.delete('categoria');
+    setSearchParams(next);
   }
+
+  function handleSelectCategory(cat: string) {
+    const next = new URLSearchParams(searchParams);
+    next.delete('departamento');
+    next.set('categoria', cat);
+    setSearchParams(next);
+  }
+
+  function handleSearchChange(value: string) {
+    const next = new URLSearchParams(searchParams);
+    if (!value.trim()) {
+      next.delete('busca');
+    } else {
+      next.set('busca', value);
+    }
+    setSearchParams(next);
+  }
+
+  const departmentCategories =
+    selectedDepartment !== 'todos'
+      ? (DEPARTMENT_GROUPS[selectedDepartment]?.categories ?? [])
+      : null;
 
   const filtered = products
     .filter((product) => {
+      const matchesDepartment =
+        !departmentCategories || departmentCategories.includes(product.category);
+
       const matchesCategory =
         selectedCategory === 'todos' || product.category === selectedCategory;
 
@@ -40,7 +82,7 @@ export function CatalogPage({ products, categories }: CatalogPageProps) {
         product.description.toLowerCase().includes(query) ||
         product.category.toLowerCase().includes(query);
 
-      return matchesCategory && matchesSearch;
+      return matchesDepartment && matchesCategory && matchesSearch;
     })
     .sort((a, b) => {
       if (sortBy === 'price-asc') return a.price - b.price;
@@ -58,7 +100,7 @@ export function CatalogPage({ products, categories }: CatalogPageProps) {
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Buscar peça (ex: Ryzen, RTX, AM5...)"
             className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white outline-none focus:border-cyan-500 sm:w-64"
           />
@@ -76,31 +118,47 @@ export function CatalogPage({ products, categories }: CatalogPageProps) {
         </div>
       </div>
 
-      {/* Abas de categoria */}
-      <div className="mb-5 flex flex-wrap gap-2">
-        {categories.map((cat) => {
-          const isActive = selectedCategory === cat;
-          const label = cat === 'todos' ? 'Todos' : cat.replace(/-/g, ' ');
-          return (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => handleSelectCategory(cat)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium uppercase tracking-wide transition ${
-                isActive
-                  ? 'bg-cyan-600 text-white'
-                  : 'border border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-500/60 hover:text-white'
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
+      {/* Navegue por categoria */}
+      <section className="mb-5">
+        <h3 className="mb-3 text-base font-semibold text-slate-200">
+          Navegue por categoria
+        </h3>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={handleClearFilters}
+            className={`rounded-full px-4 py-2 text-xs font-medium uppercase tracking-wide transition ${
+              selectedDepartment === 'todos' && selectedCategory === 'todos'
+                ? 'border border-cyan-500 bg-cyan-600/20 text-cyan-300'
+                : 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-cyan-500 hover:text-cyan-300'
+            }`}
+          >
+            Todos
+          </button>
+
+          {categories.map((cat) => {
+            const isActive = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => handleSelectCategory(cat)}
+                className={`rounded-full px-4 py-2 text-xs font-medium uppercase tracking-wide transition ${
+                  isActive
+                    ? 'border border-cyan-500 bg-cyan-600/20 text-cyan-300'
+                    : 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-cyan-500 hover:text-cyan-300'
+                }`}
+              >
+                {cat.replace(/-/g, ' ')}
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-8 text-center text-sm text-slate-400">
-          Nenhum produto encontrado para "{searchQuery}".
+          Nenhum produto encontrado para "{searchQuery || selectedCategory || selectedDepartment}".
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

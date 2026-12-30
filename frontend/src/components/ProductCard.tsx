@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { type Product, renderStars } from '../types';
+import { type Product } from '../types';
+import { StarRating } from './StarRating';
 
 interface ProductCardProps {
   product: Product;
@@ -32,15 +33,16 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="p-4">
           <h3 className="font-semibold text-white">{product.name}</h3>
 
-          <div className="mt-1 flex items-center gap-1.5 text-xs">
-            <span className="text-amber-400">
-              {renderStars(product.avgRating ?? 0)}
-            </span>
-            <span className="text-slate-400">
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+            <StarRating rating={product.avgRating ?? 0} sizeClass="text-xs" />
+            <span className="font-medium text-slate-200">
               {(product.reviewCount ?? 0) > 0
-                ? `${(product.avgRating ?? 0).toFixed(1)} (${product.reviewCount})`
-                : 'Sem avaliações'}
+                ? (product.avgRating ?? 0).toFixed(1)
+                : '0.0'}
             </span>
+            <span>({product.reviewCount ?? 0})</span>
+            <span className="text-slate-600">•</span>
+            <span>{product.soldCount ?? 0} vendidos</span>
           </div>
 
           <p className="mt-2 line-clamp-2 text-sm text-slate-400">
