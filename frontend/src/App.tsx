@@ -16,6 +16,8 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { CartPage } from './pages/CartPage';
 import { ProfilePage } from './pages/ProfilePage';
 
+const PRODUCTS_CACHE_KEY = 'hw_store_products_v1';
+
 export default function App() {
   const navigate = useNavigate();
   const [headerSearch, setHeaderSearch] = useState('');
@@ -35,8 +37,25 @@ export default function App() {
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
-  // Estados globais
-  const [products, setProducts] = useState<Product[]>([]);
+  // Estados globais (com cache local para produtos)
+  const [products, setProducts] = useState<Product[]>(() => {
+    try {
+      const cached = localStorage.getItem(PRODUCTS_CACHE_KEY);
+      return cached ? JSON.parse(cached) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [productsLoading, setProductsLoading] = useState(() => {
+    try {
+      const cached = localStorage.getItem(PRODUCTS_CACHE_KEY);
+      const parsed = cached ? JSON.parse(cached) : [];
+      return !Array.isArray(parsed) || parsed.length === 0;
+    } catch {
+      return true;
+    }
+  });
+
   const [cart, setCart] = useState<{ items: CartItem[]; total: number }>({
     items: [],
     total: 0,
@@ -63,10 +82,17 @@ export default function App() {
   }
 
   async function fetchProducts() {
-    const res = await fetch(`${API_URL}/api/products`);
-    if (res.ok) {
-      const data = await res.json();
-      setProducts(data);
+    try {
+      const res = await fetch(`${API_URL}/api/products`);
+      if (res.ok) {
+        const data = await res.json();
+        setProducts(data);
+        localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(data));
+      }
+    } catch (err) {
+      console.error('Erro ao carregar produtos:', err);
+    } finally {
+      setProductsLoading(false);
     }
   }
 
@@ -544,6 +570,7 @@ export default function App() {
               <HomePage
                 products={products}
                 categories={categories}
+                isLoading={productsLoading}
                 onOpenChat={() => setIsChatOpen(true)}
               />
             }

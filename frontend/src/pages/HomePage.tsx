@@ -1,16 +1,18 @@
 import { Link } from 'react-router-dom';
 import { type Product } from '../types';
 import { ProductCard } from '../components/ProductCard';
+import { ProductCardSkeleton } from '../components/ProductCardSkeleton';
 
 interface HomePageProps {
   products: Product[];
   categories: string[];
+  isLoading: boolean;
   onOpenChat: () => void;
 }
 
 const PROMO_DISCOUNTS = [20, 15, 25, 18];
 
-export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
+export function HomePage({ products, categories, isLoading, onOpenChat }: HomePageProps) {
   const featured = products.slice(0, 4);
   const featuredIds = new Set(featured.map((p) => p.id));
 
@@ -65,7 +67,9 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-              <p className="text-2xl font-bold text-brand-soft">{products.length}</p>
+              <p className="text-2xl font-bold text-brand-soft">
+                {isLoading ? '—' : products.length}
+              </p>
               <p className="mt-1 text-xs text-slate-400">Produtos em catálogo</p>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
@@ -73,7 +77,9 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
               <p className="mt-1 text-xs text-slate-400">Checagem de socket &amp; DDR</p>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-              <p className="text-2xl font-bold text-amber-400">{totalSold}</p>
+              <p className="text-2xl font-bold text-amber-400">
+                {isLoading ? '—' : totalSold}
+              </p>
               <p className="mt-1 text-xs text-slate-400">Unidades vendidas</p>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
@@ -91,17 +97,24 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
             Navegue por categoria
           </h2>
           <div className="flex flex-wrap gap-2">
-            {categories
-              .filter((c) => c !== 'todos')
-              .map((cat) => (
-                <Link
-                  key={cat}
-                  to={`/produtos?categoria=${encodeURIComponent(cat)}`}
-                  className="rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium uppercase tracking-wide text-slate-200 transition hover:border-brand-hover hover:text-brand-light"
-                >
-                  {cat.replace(/-/g, ' ')}
-                </Link>
-              ))}
+            {isLoading
+              ? Array.from({ length: 6 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-8 w-28 animate-pulse rounded-full border border-slate-800 bg-slate-900"
+                  />
+                ))
+              : categories
+                  .filter((c) => c !== 'todos')
+                  .map((cat) => (
+                    <Link
+                      key={cat}
+                      to={`/produtos?categoria=${encodeURIComponent(cat)}`}
+                      className="rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium uppercase tracking-wide text-slate-200 transition hover:border-brand-hover hover:text-brand-light"
+                    >
+                      {cat.replace(/-/g, ' ')}
+                    </Link>
+                  ))}
           </div>
         </section>
 
@@ -117,13 +130,15 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {promotions.map((product, index) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                discountPercent={PROMO_DISCOUNTS[index % PROMO_DISCOUNTS.length]}
-              />
-            ))}
+            {isLoading
+              ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
+              : promotions.map((product, index) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    discountPercent={PROMO_DISCOUNTS[index % PROMO_DISCOUNTS.length]}
+                  />
+                ))}
           </div>
         </section>
 
@@ -139,9 +154,11 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {bestValue.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+            {isLoading
+              ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
+              : bestValue.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
           </div>
         </section>
 
@@ -157,9 +174,11 @@ export function HomePage({ products, categories, onOpenChat }: HomePageProps) {
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+            {isLoading
+              ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
+              : featured.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
           </div>
         </section>
       </main>
