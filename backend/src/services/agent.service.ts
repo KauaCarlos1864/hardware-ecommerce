@@ -38,9 +38,10 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const MAX_STEPS = 5;
 
 const FALLBACK_MODELS = [
-  process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
+  process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+  'gemini-3.5-flash-lite',
 ];
+
 
 async function generateWithFallback(
   contents: Content[],
