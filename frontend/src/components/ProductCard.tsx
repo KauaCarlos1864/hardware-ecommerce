@@ -1,3 +1,4 @@
+import { type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { type Product } from '../types';
 import { StarRating } from './StarRating';
@@ -5,13 +6,26 @@ import { StarRating } from './StarRating';
 interface ProductCardProps {
   product: Product;
   discountPercent?: number;
+  isFavorite?: boolean;
+  onToggleFavorite?: (productId: number) => void;
 }
 
-export function ProductCard({ product, discountPercent }: ProductCardProps) {
+export function ProductCard({
+  product,
+  discountPercent,
+  isFavorite = false,
+  onToggleFavorite,
+}: ProductCardProps) {
   const hasDiscount = typeof discountPercent === 'number' && discountPercent > 0;
   const originalPrice = hasDiscount
     ? product.price / (1 - discountPercent / 100)
     : null;
+
+  function handleFavoriteClick(e: MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    e.stopPropagation();
+    onToggleFavorite?.(product.id);
+  }
 
   return (
     <Link
@@ -31,14 +45,33 @@ export function ProductCard({ product, discountPercent }: ProductCardProps) {
               Sem imagem
             </div>
           )}
+
           <span className="absolute left-3 top-3 rounded bg-slate-900/90 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-brand-light backdrop-blur">
             {product.category}
           </span>
-          {hasDiscount && (
-            <span className="absolute right-3 top-3 rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white shadow">
-              -{discountPercent}%
-            </span>
-          )}
+
+          <div className="absolute right-3 top-3 flex items-center gap-1.5">
+            {hasDiscount && (
+              <span className="rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white shadow">
+                -{discountPercent}%
+              </span>
+            )}
+            {onToggleFavorite && (
+              <button
+                type="button"
+                onClick={handleFavoriteClick}
+                aria-label={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                title={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                className={`flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur transition hover:scale-110 ${
+                  isFavorite
+                    ? 'border-rose-500/60 bg-slate-900/90 text-rose-400'
+                    : 'border-slate-700 bg-slate-900/80 text-slate-200 hover:border-rose-400/60 hover:text-rose-400'
+                }`}
+              >
+                {isFavorite ? '♥' : '♡'}
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="p-4">

@@ -7,12 +7,21 @@ interface HomePageProps {
   products: Product[];
   categories: string[];
   isLoading: boolean;
+  favoriteIds: number[];
+  onToggleFavorite: (productId: number) => void;
   onOpenChat: () => void;
 }
 
 const PROMO_DISCOUNTS = [20, 15, 25, 18];
 
-export function HomePage({ products, categories, isLoading, onOpenChat }: HomePageProps) {
+export function HomePage({
+  products,
+  categories,
+  isLoading,
+  favoriteIds,
+  onToggleFavorite,
+  onOpenChat,
+}: HomePageProps) {
   const featured = products.slice(0, 4);
   const featuredIds = new Set(featured.map((p) => p.id));
 
@@ -137,6 +146,8 @@ export function HomePage({ products, categories, isLoading, onOpenChat }: HomePa
                     key={product.id}
                     product={product}
                     discountPercent={PROMO_DISCOUNTS[index % PROMO_DISCOUNTS.length]}
+                    isFavorite={favoriteIds.includes(product.id)}
+                    onToggleFavorite={onToggleFavorite}
                   />
                 ))}
           </div>
@@ -157,7 +168,12 @@ export function HomePage({ products, categories, isLoading, onOpenChat }: HomePa
             {isLoading
               ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
               : bestValue.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    isFavorite={favoriteIds.includes(product.id)}
+                    onToggleFavorite={onToggleFavorite}
+                  />
                 ))}
           </div>
         </section>
@@ -177,7 +193,12 @@ export function HomePage({ products, categories, isLoading, onOpenChat }: HomePa
             {isLoading
               ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
               : featured.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    isFavorite={favoriteIds.includes(product.id)}
+                    onToggleFavorite={onToggleFavorite}
+                  />
                 ))}
           </div>
         </section>

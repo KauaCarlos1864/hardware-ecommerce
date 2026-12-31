@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { SupportPage } from './pages/SupportPage';
+import { FavoritesPage } from './pages/FavoritesPage';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
@@ -18,6 +19,7 @@ import { CartPage } from './pages/CartPage';
 import { ProfilePage } from './pages/ProfilePage';
 
 const PRODUCTS_CACHE_KEY = 'hw_store_products_v1';
+const FAVORITES_CACHE_KEY = 'hw_store_favorites_v1';
 
 export default function App() {
   const navigate = useNavigate();
@@ -56,6 +58,25 @@ export default function App() {
       return true;
     }
   });
+
+  const [favoriteIds, setFavoriteIds] = useState<number[]>(() => {
+    try {
+      const cached = localStorage.getItem(FAVORITES_CACHE_KEY);
+      return cached ? JSON.parse(cached) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  function toggleFavorite(productId: number) {
+    setFavoriteIds((prev) => {
+      const next = prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId];
+      localStorage.setItem(FAVORITES_CACHE_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
 
   const [cart, setCart] = useState<{ items: CartItem[]; total: number }>({
     items: [],
@@ -414,7 +435,7 @@ export default function App() {
             </button>
           </form>
 
-          {/* Ações à direita: Conta, Favoritos, Carrinho, Assistência */}
+          {/* Ações à direita: Conta, Favoritos, Carrinho, Suporte */}
           <div className="order-2 flex items-center gap-3 md:order-3">
             {user ? (
               <div className="flex items-center gap-2.5 text-sm">
@@ -481,14 +502,19 @@ export default function App() {
             )}
 
             {/* Ícone de Favoritos */}
-            <button
-              type="button"
+            <Link
+              to="/favoritos"
               aria-label="Favoritos"
               title="Favoritos"
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-3xl leading-none text-slate-200 hover:bg-slate-800 hover:text-rose-400"
+              className="relative flex h-10 w-10 items-center justify-center rounded-lg text-3xl leading-none text-slate-200 hover:bg-slate-800 hover:text-rose-400"
             >
               ♡
-            </button>
+              {favoriteIds.length > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[11px] font-bold text-white">
+                  {favoriteIds.length}
+                </span>
+              )}
+            </Link>
 
             {/* Botão do Carrinho com badge */}
             <button
@@ -513,7 +539,6 @@ export default function App() {
             >
               🎧
             </Link>
-
           </div>
         </div>
 
@@ -572,6 +597,8 @@ export default function App() {
                 products={products}
                 categories={categories}
                 isLoading={productsLoading}
+                favoriteIds={favoriteIds}
+                onToggleFavorite={toggleFavorite}
                 onOpenChat={() => setIsChatOpen(true)}
               />
             }
@@ -611,7 +638,7 @@ export default function App() {
               />
             }
           />
-           <Route
+          <Route
             path="/perfil"
             element={
               <ProfilePage
@@ -626,6 +653,16 @@ export default function App() {
           <Route
             path="/suporte"
             element={<SupportPage onOpenChat={() => setIsChatOpen(true)} />}
+          />
+          <Route
+            path="/favoritos"
+            element={
+              <FavoritesPage
+                products={products}
+                favoriteIds={favoriteIds}
+                onToggleFavorite={toggleFavorite}
+              />
+            }
           />
         </Routes>
       </div>
@@ -687,6 +724,11 @@ export default function App() {
                 <li>
                   <Link to="/carrinho" className="transition hover:text-brand-light">
                     Seu carrinho
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/favoritos" className="transition hover:text-brand-light">
+                    Meus favoritos
                   </Link>
                 </li>
                 <li>
@@ -887,8 +929,8 @@ export default function App() {
                 >
                   <div
                     className={`max-w-[90%] rounded-xl px-3.5 py-2 text-sm whitespace-pre-wrap ${msg.role === 'user'
-                      ? 'bg-brand text-white'
-                      : 'bg-slate-800 text-slate-100'
+                        ? 'bg-brand text-white'
+                        : 'bg-slate-800 text-slate-100'
                       }`}
                   >
                     {msg.role === 'assistant' ? (
