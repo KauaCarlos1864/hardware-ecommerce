@@ -30,23 +30,23 @@ export function ProductCard({
   return (
     <Link
       to={`/produto/${product.id}`}
-      className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-800 bg-slate-900 transition hover:border-brand-soft/60"
+      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-surface-border bg-surface-card transition duration-200 hover:-translate-y-1 hover:border-brand-soft/60 hover:shadow-xl hover:shadow-brand-dark/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div>
-        <div className="relative h-40 w-full overflow-hidden bg-slate-800">
+        <div className="relative h-44 w-full overflow-hidden bg-surface-elevated">
           {product.imageUrl ? (
             <img
               src={product.imageUrl}
               alt={product.name}
-              className="h-full w-full bg-white object-contain p-2"
+              className="h-full w-full bg-white object-contain p-4 transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-xs uppercase tracking-widest text-slate-500">
+            <div className="flex h-full w-full items-center justify-center text-sm text-brand-light/60">
               Sem imagem
             </div>
           )}
 
-          <span className="absolute left-3 top-3 rounded bg-slate-900/90 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-brand-light backdrop-blur">
+          <span className="absolute left-3 top-3 max-w-[calc(100%-4.5rem)] truncate rounded-full border border-surface-border bg-surface/90 px-3 py-1 text-xs font-medium capitalize text-brand-light backdrop-blur">
             {product.category}
           </span>
 
@@ -56,56 +56,67 @@ export function ProductCard({
               onClick={handleFavoriteClick}
               aria-label={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
               title={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
-              className={`absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur transition hover:scale-110 ${
+              className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft motion-reduce:hover:scale-100 ${
                 isFavorite
-                  ? 'border-rose-500/60 bg-slate-900/90 text-rose-400'
-                  : 'border-slate-700 bg-slate-900/80 text-slate-200 hover:border-rose-400/60 hover:text-rose-400'
+                  ? 'border-rose-400/60 bg-surface/90 text-rose-400'
+                  : 'border-surface-border bg-surface/85 text-brand-light hover:border-rose-400/60 hover:text-rose-300'
               }`}
             >
-              {isFavorite ? '♥' : '♡'}
+              <svg
+                viewBox="0 0 24 24"
+                fill={isFavorite ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+                aria-hidden="true"
+              >
+                <path d="M12 20s-8-4.6-8-10.7A4.6 4.6 0 0 1 12 6.4a4.6 4.6 0 0 1 8 2.9C20 15.4 12 20 12 20Z" />
+              </svg>
             </button>
           )}
 
           {hasDiscount && (
-            <span className="absolute bottom-3 right-3 rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white shadow">
+            <span className="absolute bottom-3 right-3 rounded-full bg-accent px-3 py-1 text-xs font-black text-surface shadow-md">
               -{discountPercent}%
             </span>
           )}
         </div>
 
-        <div className="p-4">
-          <h3 className="font-semibold text-white">{product.name}</h3>
+        <div className="p-5">
+          <h3 className="text-base font-bold leading-snug text-white transition-colors group-hover:text-brand-light">{product.name}</h3>
 
-          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-brand-light/70">
             <StarRating rating={product.avgRating ?? 0} sizeClass="text-xs" />
-            <span className="font-medium text-slate-200">
+            <span className="font-bold text-white">
               {(product.reviewCount ?? 0) > 0
                 ? (product.avgRating ?? 0).toFixed(1)
                 : '0.0'}
             </span>
             <span>({product.reviewCount ?? 0})</span>
-            <span className="text-slate-600">•</span>
+            <span className="text-brand-soft/60" aria-hidden="true">•</span>
             <span>{product.soldCount ?? 0} vendidos</span>
           </div>
 
-          <p className="mt-2 line-clamp-2 text-sm text-slate-400">
+          <p className="mt-3 line-clamp-2 text-sm leading-6 text-brand-light/70">
             {product.description}
           </p>
         </div>
       </div>
 
-      <div className="flex items-end justify-between border-t border-slate-800 px-4 py-3">
+      <div className="flex flex-wrap items-end justify-between gap-2 border-t border-surface-border px-5 py-4">
         <div>
           {originalPrice !== null && (
-            <p className="text-xs text-slate-500 line-through">
+            <p className="text-xs text-brand-light/55 line-through">
               R$ {originalPrice.toFixed(2).replace('.', ',')}
             </p>
           )}
-          <span className="text-lg font-bold text-emerald-400">
+          <span className="text-2xl font-black tracking-tight tabular-nums text-price">
             R$ {product.price.toFixed(2).replace('.', ',')}
           </span>
         </div>
-        <span className="text-xs text-slate-400">
+        <span className="rounded-full bg-surface-elevated px-3 py-1 text-xs text-brand-light/80">
           Estoque: {product.stockQty} un.
         </span>
       </div>
