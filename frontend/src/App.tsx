@@ -389,18 +389,20 @@ export default function App() {
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-surface shadow-lg">
         {/* Linha principal */}
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
-          {/* Logo */}
           <Link
             to="/"
             className="flex shrink-0 items-center gap-2 text-xl font-extrabold tracking-tight text-white"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-lg text-white">
-              ⚡
-            </span>
+            <img
+              src="/lunaicon.png"
+              alt="HardwareStore"
+              className="h-12 w-12 rounded-full object-cover"
+            />
             <span>
               Hardware<span className="text-brand-soft">Store</span>
             </span>
           </Link>
+
 
           {/* Barra de busca branca central */}
           <form

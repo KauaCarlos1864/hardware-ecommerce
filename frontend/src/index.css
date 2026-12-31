@@ -1,32 +1,37 @@
 @import "tailwindcss";
 
 @theme {
+  /* Paleta principal baseada em rebeccapurple (#663399) */
+  --color-brand: #663399;
+  --color-brand-hover: #7c47b8;
+  --color-brand-soft: #b388eb;
+  --color-brand-light: #e2d4f5;
+  --color-brand-dark: #432066;
+
+  /* Superfícies suaves e amigáveis (evita preto puro) */
+  --color-surface: #14101f;
+  --color-surface-card: #1d172e;
+  --color-surface-elevated: #261e3d;
+  --color-surface-border: #332952;
+
+  /* Acento simpático para destaques e preço */
+  --color-accent: #ff9f43;
+  --color-price: #34d399;
+
+  /* Tipografia */
   --font-sans: "Roboto", ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand: #663399;
-  --color-brand-hover: #7c3aed;
-  --color-brand-soft: #a78bfa;
-  --color-brand-light: #c4b5fd;
-  --color-brand-dark: #3b1d5e;
-  --color-surface: #0b0714;
-}
-
-body {
-  font-family: "Roboto", ui-sans-serif, system-ui, sans-serif;
-  background-color: var(--color-surface);
-  color: #f1f5f9;
+  /* Arredondamento acolhedor */
+  --radius-card: 1rem;
+  --radius-btn: 0.75rem;
 }
 
 @layer base {
-  button:not(:disabled),
-  a[href],
-  select,
-  [role="button"] {
-    cursor: pointer;
-    transition: all 150ms ease;
-  }
-
-  button:disabled {
-    cursor: not-allowed;
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-surface);
+    color: #f4f1fa;
+    -webkit-font-smoothing: antialiased;
   }
 }

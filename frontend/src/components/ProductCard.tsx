@@ -50,28 +50,27 @@ export function ProductCard({
             {product.category}
           </span>
 
-          <div className="absolute right-3 top-3 flex items-center gap-1.5">
-            {hasDiscount && (
-              <span className="rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white shadow">
-                -{discountPercent}%
-              </span>
-            )}
-            {onToggleFavorite && (
-              <button
-                type="button"
-                onClick={handleFavoriteClick}
-                aria-label={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
-                title={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
-                className={`flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur transition hover:scale-110 ${
-                  isFavorite
-                    ? 'border-rose-500/60 bg-slate-900/90 text-rose-400'
-                    : 'border-slate-700 bg-slate-900/80 text-slate-200 hover:border-rose-400/60 hover:text-rose-400'
-                }`}
-              >
-                {isFavorite ? '♥' : '♡'}
-              </button>
-            )}
-          </div>
+          {onToggleFavorite && (
+            <button
+              type="button"
+              onClick={handleFavoriteClick}
+              aria-label={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+              title={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+              className={`absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur transition hover:scale-110 ${
+                isFavorite
+                  ? 'border-rose-500/60 bg-slate-900/90 text-rose-400'
+                  : 'border-slate-700 bg-slate-900/80 text-slate-200 hover:border-rose-400/60 hover:text-rose-400'
+              }`}
+            >
+              {isFavorite ? '♥' : '♡'}
+            </button>
+          )}
+
+          {hasDiscount && (
+            <span className="absolute bottom-3 right-3 rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white shadow">
+              -{discountPercent}%
+            </span>
+          )}
         </div>
 
         <div className="p-4">
