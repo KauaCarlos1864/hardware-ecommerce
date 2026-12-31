@@ -98,9 +98,9 @@ export function CatalogPage({
     });
 
   return (
-    <main className="mx-auto max-w-7xl p-6">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-xl font-bold text-white">Catálogo de Hardware</h2>
+    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-3xl font-black tracking-tight text-white">Catálogo de Hardware</h2>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <input
@@ -108,13 +108,13 @@ export function CatalogPage({
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Buscar peça (ex: Ryzen, RTX, AM5...)"
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white outline-none focus:border-brand-soft sm:w-64"
+            className="w-full rounded-full border border-surface-border bg-surface-card px-4 py-3 text-sm text-white placeholder:text-brand-light/50 transition-colors focus:border-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft sm:w-72"
           />
 
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 outline-none focus:border-brand-soft"
+            className="rounded-full border border-surface-border bg-surface-card px-4 py-3 text-sm text-white placeholder:text-brand-light/50 transition-colors focus:border-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
           >
             <option value="default">Ordenar: Padrão</option>
             <option value="price-asc">Menor preço</option>
@@ -125,18 +125,18 @@ export function CatalogPage({
       </div>
 
       {/* Navegue por categoria */}
-      <section className="mb-5">
-        <h3 className="mb-3 text-base font-semibold text-slate-200">
+      <section className="mb-10">
+        <h3 className="mb-4 text-lg font-bold text-white">
           Navegue por categoria
         </h3>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={handleClearFilters}
-            className={`rounded-full px-4 py-2 text-xs font-medium uppercase tracking-wide transition ${
+            className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft ${
               selectedDepartment === 'todos' && selectedCategory === 'todos'
-                ? 'border border-brand-soft bg-brand/25 text-brand-light'
-                : 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-brand-hover hover:text-brand-light'
+                ? 'border-brand-soft bg-brand text-white'
+                : 'border-surface-border bg-surface-card text-brand-light hover:border-brand-soft/60 hover:bg-surface-elevated hover:text-white'
             }`}
           >
             Todos
@@ -149,13 +149,13 @@ export function CatalogPage({
                 key={cat}
                 type="button"
                 onClick={() => handleSelectCategory(cat)}
-                className={`rounded-full px-4 py-2 text-xs font-medium uppercase tracking-wide transition ${
+                className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft ${
                   isActive
-                    ? 'border border-brand-soft bg-brand/25 text-brand-light'
-                    : 'border border-slate-700 bg-slate-900 text-slate-200 hover:border-brand-hover hover:text-brand-light'
+                    ? 'border-brand-soft bg-brand text-white'
+                    : 'border-surface-border bg-surface-card text-brand-light hover:border-brand-soft/60 hover:bg-surface-elevated hover:text-white'
                 }`}
               >
-                {cat.replace(/-/g, ' ')}
+                <span className="inline-block first-letter:uppercase">{cat.replace(/-/g, ' ')}</span>
               </button>
             );
           })}
@@ -163,11 +163,11 @@ export function CatalogPage({
       </section>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-slate-800 bg-slate-900 p-8 text-center text-sm text-slate-400">
+        <div className="rounded-2xl border border-dashed border-surface-border bg-surface-card px-6 py-16 text-center text-base text-brand-light/80">
           Nenhum produto encontrado para "{searchQuery || selectedCategory || selectedDepartment}".
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((product) => (
             <ProductCard
               key={product.id}

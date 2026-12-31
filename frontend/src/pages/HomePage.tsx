@@ -43,31 +43,31 @@ export function HomePage({
   return (
     <div>
       {/* Hero Banner */}
-      <section className="border-b border-slate-800 bg-gradient-to-br from-slate-900 via-surface to-brand-dark/50">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 py-12 lg:grid-cols-3">
+      <section className="border-b border-surface-border bg-linear-to-br from-surface-card via-surface to-brand-dark/60">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-3 lg:py-20">
           <div className="lg:col-span-2">
-            <span className="inline-block rounded-full border border-brand-soft/30 bg-brand/20 px-3 py-1 text-xs font-medium text-brand-light">
+            <span className="inline-block rounded-full border border-brand-soft/30 bg-brand/30 px-4 py-1.5 text-xs font-medium text-brand-light">
               Hardware Store + Gemini AI
             </span>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-5 max-w-2xl text-4xl font-black leading-[1.1] tracking-tight text-balance text-white sm:text-5xl">
               Monte seu PC com compatibilidade verificada por um agente pessoal.
             </h2>
-            <p className="mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">
+            <p className="mt-5 max-w-xl text-base leading-7 text-brand-light/80">
               Explore processadores, placas-mãe, placas de vídeo, memórias e SSDs. Nosso
               Personal Shopper consulta o estoque em tempo real e verifica socket, DDR e
               compatibilidade antes de adicionar ao carrinho.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/produtos"
-                className="rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover"
+                className="rounded-full bg-brand px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
               >
                 Explorar catálogo
               </Link>
               <button
                 type="button"
                 onClick={onOpenChat}
-                className="rounded-lg border border-slate-700 bg-slate-900/80 px-5 py-2.5 text-sm font-semibold text-slate-100 transition hover:border-brand-soft/60 hover:text-brand-light"
+                className="rounded-full border border-brand-soft/40 bg-surface-card px-6 py-3 text-sm font-bold text-brand-light transition-colors hover:border-brand-soft hover:bg-surface-elevated hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
               >
                 Falar com o Assistente IA
               </button>
@@ -75,34 +75,34 @@ export function HomePage({
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-              <p className="text-2xl font-bold text-brand-soft">
+            <div className="rounded-2xl border border-surface-border bg-surface-card/80 p-5">
+              <p className="text-3xl font-black tabular-nums text-brand-soft">
                 {isLoading ? '—' : products.length}
               </p>
-              <p className="mt-1 text-xs text-slate-400">Produtos em catálogo</p>
+              <p className="mt-2 text-sm leading-5 text-brand-light/70">Produtos em catálogo</p>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-              <p className="text-2xl font-bold text-emerald-400">Smart</p>
-              <p className="mt-1 text-xs text-slate-400">Checagem de socket &amp; DDR</p>
+            <div className="rounded-2xl border border-surface-border bg-surface-card/80 p-5">
+              <p className="text-3xl font-black text-price">Smart</p>
+              <p className="mt-2 text-sm leading-5 text-brand-light/70">Checagem de socket &amp; DDR</p>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-              <p className="text-2xl font-bold text-amber-400">
+            <div className="rounded-2xl border border-surface-border bg-surface-card/80 p-5">
+              <p className="text-3xl font-black tabular-nums text-accent">
                 {isLoading ? '—' : totalSold}
               </p>
-              <p className="mt-1 text-xs text-slate-400">Unidades vendidas</p>
+              <p className="mt-2 text-sm leading-5 text-brand-light/70">Unidades vendidas</p>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-              <p className="text-2xl font-bold text-white">24/7</p>
-              <p className="mt-1 text-xs text-slate-400">Personal Shopper IA</p>
+            <div className="rounded-2xl border border-surface-border bg-surface-card/80 p-5">
+              <p className="text-3xl font-black text-white">24/7</p>
+              <p className="mt-2 text-sm leading-5 text-brand-light/70">Personal Shopper IA</p>
             </div>
           </div>
         </div>
       </section>
 
-      <main className="mx-auto max-w-7xl space-y-10 p-6">
+      <main className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6">
         {/* Atalhos de Categoria */}
         <section>
-          <h2 className="mb-4 text-lg font-semibold text-slate-200">
+          <h2 className="mb-5 text-2xl font-bold tracking-tight text-white">
             Navegue por categoria
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -110,7 +110,7 @@ export function HomePage({
               ? Array.from({ length: 6 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-8 w-28 animate-pulse rounded-full border border-slate-800 bg-slate-900"
+                    className="h-10 w-28 animate-pulse rounded-full border border-surface-border bg-surface-card motion-reduce:animate-none"
                   />
                 ))
               : categories
@@ -119,9 +119,9 @@ export function HomePage({
                     <Link
                       key={cat}
                       to={`/produtos?categoria=${encodeURIComponent(cat)}`}
-                      className="rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-medium uppercase tracking-wide text-slate-200 transition hover:border-brand-hover hover:text-brand-light"
+                      className="rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft border-surface-border bg-surface-card text-brand-light hover:border-brand-soft/60 hover:bg-surface-elevated hover:text-white"
                     >
-                      {cat.replace(/-/g, ' ')}
+                      <span className="inline-block first-letter:uppercase">{cat.replace(/-/g, ' ')}</span>
                     </Link>
                   ))}
           </div>
@@ -129,16 +129,16 @@ export function HomePage({
 
         {/* 1. Promoções */}
         <section>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-slate-200">Promoções</h2>
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <h2 className="text-2xl font-bold tracking-tight text-white">Promoções</h2>
             <Link
               to="/produtos"
-              className="text-sm font-medium text-brand-soft hover:text-brand-light"
+              className="shrink-0 rounded text-sm font-bold text-brand-soft underline-offset-4 hover:text-brand-light hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
             >
               Ver todos →
             </Link>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {isLoading
               ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
               : promotions.map((product, index) => (
@@ -155,16 +155,16 @@ export function HomePage({
 
         {/* 2. Custo-benefício */}
         <section>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-slate-200">Custo-benefício</h2>
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <h2 className="text-2xl font-bold tracking-tight text-white">Custo-benefício</h2>
             <Link
               to="/produtos"
-              className="text-sm font-medium text-brand-soft hover:text-brand-light"
+              className="shrink-0 rounded text-sm font-bold text-brand-soft underline-offset-4 hover:text-brand-light hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
             >
               Ver todos →
             </Link>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {isLoading
               ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
               : bestValue.map((product) => (
@@ -180,16 +180,16 @@ export function HomePage({
 
         {/* 3. Destaques */}
         <section>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-slate-200">Destaques</h2>
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <h2 className="text-2xl font-bold tracking-tight text-white">Destaques</h2>
             <Link
               to="/produtos"
-              className="text-sm font-medium text-brand-soft hover:text-brand-light"
+              className="shrink-0 rounded text-sm font-bold text-brand-soft underline-offset-4 hover:text-brand-light hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
             >
               Ver todos →
             </Link>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {isLoading
               ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
               : featured.map((product) => (

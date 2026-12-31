@@ -51,31 +51,31 @@ export function SupportPage({ onOpenChat }: SupportPageProps) {
   }
 
   return (
-    <main className="mx-auto max-w-5xl space-y-10 px-6 py-10">
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8">
-        <span className="inline-block rounded-full border border-brand-soft/30 bg-brand/20 px-3 py-1 text-xs font-medium text-brand-light">
+    <main className="mx-auto max-w-5xl space-y-12 px-4 py-10 sm:px-6">
+      <section className="rounded-2xl border border-surface-border bg-linear-to-br from-surface-card to-brand-dark/50 p-6 sm:p-10">
+        <span className="inline-block rounded-full border border-brand-soft/30 bg-brand/30 px-4 py-1.5 text-xs font-medium text-brand-light">
           Central de Atendimento
         </span>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-white">
+        <h1 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl">
           Como podemos ajudar?
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-400">
+        <p className="mt-3 max-w-2xl text-base leading-7 text-brand-light/80">
           Busque respostas rápidas no FAQ, envie um chamado para nossa equipe ou fale com o
           Assistente IA em tempo real.
         </p>
 
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-wrap gap-3">
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar dúvidas (ex: entrega, garantia, compatibilidade...)"
-            className="min-w-64 flex-1 rounded-lg border border-slate-700 bg-surface px-4 py-2.5 text-sm text-white outline-none focus:border-brand-soft"
+            className="min-w-0 basis-64 grow rounded-full border border-surface-border bg-surface px-4 py-3 text-sm text-white placeholder:text-brand-light/50 transition-colors focus:border-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
           />
           <button
             type="button"
             onClick={onOpenChat}
-            className="rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover"
+            className="rounded-full bg-brand px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
           >
             Falar com Assistente IA
           </button>
@@ -84,26 +84,27 @@ export function SupportPage({ onOpenChat }: SupportPageProps) {
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         {/* FAQ */}
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold text-white">Perguntas Frequentes</h2>
+        <section className="space-y-5">
+          <h2 className="text-2xl font-bold tracking-tight text-white">Perguntas Frequentes</h2>
           <div className="space-y-3">
             {filteredFaqs.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
                 <div
                   key={item.q}
-                  className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60"
+                  className="overflow-hidden rounded-2xl border border-surface-border bg-surface-card"
                 >
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between px-4 py-3.5 text-left text-sm font-medium text-slate-100 hover:bg-slate-800/60"
+                    className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left text-sm font-medium text-white transition-colors hover:bg-surface-elevated focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-soft"
                   >
                     <span>{item.q}</span>
-                    <span className="ml-2 text-brand-soft">{isOpen ? '−' : '+'}</span>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand/30 text-lg text-brand-light" aria-hidden="true">{isOpen ? '−' : '+'}</span>
                   </button>
                   {isOpen && (
-                    <div className="border-t border-slate-800 px-4 py-3 text-sm leading-relaxed text-slate-400">
+                    <div className="border-t border-surface-border px-5 py-4 text-sm leading-7 text-brand-light/80">
                       {item.a}
                     </div>
                   )}
@@ -111,13 +112,13 @@ export function SupportPage({ onOpenChat }: SupportPageProps) {
               );
             })}
             {filteredFaqs.length === 0 && (
-              <p className="text-sm text-slate-500">Nenhuma dúvida encontrada para essa busca.</p>
+              <p className="text-sm text-brand-light/70">Nenhuma dúvida encontrada para essa busca.</p>
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-sm text-slate-400">
+          <div className="rounded-2xl border border-surface-border bg-surface-elevated p-5 text-sm text-brand-light/80">
             Quer ver o status de uma compra? Acesse{' '}
-            <Link to="/perfil" className="text-brand-soft underline hover:text-brand-light">
+            <Link to="/perfil" className="rounded font-bold text-brand-soft underline underline-offset-4 hover:text-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft">
               Meu Perfil
             </Link>
             .
@@ -125,39 +126,39 @@ export function SupportPage({ onOpenChat }: SupportPageProps) {
         </section>
 
         {/* Formulário de Contato */}
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
-          <h2 className="text-xl font-semibold text-white">Abrir um chamado</h2>
-          <p className="mt-1 text-sm text-slate-400">
+        <section className="rounded-2xl border border-surface-border bg-surface-card p-6 sm:p-8">
+          <h2 className="text-2xl font-bold tracking-tight text-white">Abrir um chamado</h2>
+          <p className="mt-2 text-sm text-brand-light/70">
             Retornaremos pelo e-mail informado assim que possível.
           </p>
 
           {submitted && (
-            <div className="mt-4 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+            <div className="mt-4 rounded-xl border border-price/40 bg-price/10 px-4 py-3 text-sm text-price">
               Chamado registrado com sucesso! Em breve nossa equipe entrará em contato.
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Nome *</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-light">Nome *</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-surface px-3 py-2 text-sm text-white outline-none focus:border-brand-soft"
+                  className="w-full rounded-xl border border-surface-border bg-surface px-4 py-3 text-sm text-white placeholder:text-brand-light/50 transition-colors focus:border-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
                   placeholder="Seu nome"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">E-mail *</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-light">E-mail *</label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-surface px-3 py-2 text-sm text-white outline-none focus:border-brand-soft"
+                  className="w-full rounded-xl border border-surface-border bg-surface px-4 py-3 text-sm text-white placeholder:text-brand-light/50 transition-colors focus:border-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
                   placeholder="voce@exemplo.com"
                 />
               </div>
@@ -165,45 +166,45 @@ export function SupportPage({ onOpenChat }: SupportPageProps) {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-slate-400">
+                <label className="mb-1.5 block text-sm font-medium text-brand-light">
                   Nº do pedido (opcional)
                 </label>
                 <input
                   type="text"
                   value={orderId}
                   onChange={(e) => setOrderId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-surface px-3 py-2 text-sm text-white outline-none focus:border-brand-soft"
+                  className="w-full rounded-xl border border-surface-border bg-surface px-4 py-3 text-sm text-white placeholder:text-brand-light/50 transition-colors focus:border-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
                   placeholder="Ex: #1"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Assunto *</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-light">Assunto *</label>
                 <input
                   type="text"
                   required
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-surface px-3 py-2 text-sm text-white outline-none focus:border-brand-soft"
+                  className="w-full rounded-xl border border-surface-border bg-surface px-4 py-3 text-sm text-white placeholder:text-brand-light/50 transition-colors focus:border-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
                   placeholder="Ex: Dúvida sobre entrega"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-slate-400">Mensagem *</label>
+              <label className="mb-1.5 block text-sm font-medium text-brand-light">Mensagem *</label>
               <textarea
                 required
                 rows={4}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-surface px-3 py-2 text-sm text-white outline-none focus:border-brand-soft"
+                className="w-full rounded-xl border border-surface-border bg-surface px-4 py-3 text-sm text-white placeholder:text-brand-light/50 transition-colors focus:border-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
                 placeholder="Descreva sua dúvida ou problema..."
               />
             </div>
 
             <button
               type="submit"
-              className="w-full rounded-lg bg-brand py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover"
+              className="w-full rounded-full bg-brand px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
             >
               Enviar chamado
             </button>
