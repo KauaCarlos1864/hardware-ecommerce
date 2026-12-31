@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { SupportPage } from './pages/SupportPage';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
@@ -504,15 +505,15 @@ export default function App() {
             </button>
 
             {/* Ícone de Assistência */}
-            <button
-              type="button"
-              onClick={() => setIsChatOpen(true)}
-              aria-label="Assistência"
-              title="Assistência"
+            <Link
+              to="/suporte"
+              aria-label="Suporte"
+              title="Suporte"
               className="flex h-10 w-10 items-center justify-center rounded-lg text-xl text-slate-200 hover:bg-slate-800 hover:text-brand-light"
             >
               🎧
-            </button>
+            </Link>
+
           </div>
         </div>
 
@@ -610,7 +611,7 @@ export default function App() {
               />
             }
           />
-          <Route
+           <Route
             path="/perfil"
             element={
               <ProfilePage
@@ -621,6 +622,10 @@ export default function App() {
                 onUpdateUser={handleUpdateUser}
               />
             }
+          />
+          <Route
+            path="/suporte"
+            element={<SupportPage onOpenChat={() => setIsChatOpen(true)} />}
           />
         </Routes>
       </div>
@@ -877,16 +882,14 @@ export default function App() {
               {messages.map((msg, idx) => (
                 <div
                   key={idx}
-                  className={`flex flex-col ${
-                    msg.role === 'user' ? 'items-end' : 'items-start'
-                  }`}
+                  className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'
+                    }`}
                 >
                   <div
-                    className={`max-w-[90%] rounded-xl px-3.5 py-2 text-sm whitespace-pre-wrap ${
-                      msg.role === 'user'
-                        ? 'bg-brand text-white'
-                        : 'bg-slate-800 text-slate-100'
-                    }`}
+                    className={`max-w-[90%] rounded-xl px-3.5 py-2 text-sm whitespace-pre-wrap ${msg.role === 'user'
+                      ? 'bg-brand text-white'
+                      : 'bg-slate-800 text-slate-100'
+                      }`}
                   >
                     {msg.role === 'assistant' ? (
                       <ReactMarkdown
