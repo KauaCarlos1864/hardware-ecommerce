@@ -563,7 +563,7 @@ export default function App() {
         {/* Barra secundária de departamentos */}
         <div className="border-t border-surface-border/60">
           <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6">
-            <nav className="flex items-center gap-1 overflow-x-auto p-1 text-sm font-medium">
+            <nav className="flex items-center gap-3 overflow-x-auto p-1.5 text-sm font-medium">
               <Link
                 to="/produtos"
                 className="flex shrink-0 items-center gap-2 rounded-full bg-brand px-4 py-2 font-bold text-white transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-soft"
@@ -604,6 +604,7 @@ export default function App() {
             </nav>
           </div>
         </div>
+
       </header>
 
       {/* Conteúdo das rotas */}
