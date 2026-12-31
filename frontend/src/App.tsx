@@ -605,7 +605,13 @@ export default function App() {
           />
           <Route
             path="/produtos"
-            element={<CatalogPage products={products} />}
+            element={
+              <CatalogPage
+                products={products}
+                favoriteIds={favoriteIds}
+                onToggleFavorite={toggleFavorite}
+              />
+            }
           />
           <Route
             path="/produto/:id"
@@ -929,8 +935,8 @@ export default function App() {
                 >
                   <div
                     className={`max-w-[90%] rounded-xl px-3.5 py-2 text-sm whitespace-pre-wrap ${msg.role === 'user'
-                        ? 'bg-brand text-white'
-                        : 'bg-slate-800 text-slate-100'
+                      ? 'bg-brand text-white'
+                      : 'bg-slate-800 text-slate-100'
                       }`}
                   >
                     {msg.role === 'assistant' ? (

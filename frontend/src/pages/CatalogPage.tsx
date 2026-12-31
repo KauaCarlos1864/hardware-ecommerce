@@ -5,6 +5,8 @@ import { ProductCard } from '../components/ProductCard';
 
 interface CatalogPageProps {
   products: Product[];
+  favoriteIds: number[];
+  onToggleFavorite: (productId: number) => void;
 }
 
 const DEPARTMENT_GROUPS: Record<string, { label: string; categories: string[] }> = {
@@ -26,7 +28,11 @@ const DEPARTMENT_GROUPS: Record<string, { label: string; categories: string[] }>
   },
 };
 
-export function CatalogPage({ products }: CatalogPageProps) {
+export function CatalogPage({
+  products,
+  favoriteIds,
+  onToggleFavorite,
+}: CatalogPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [sortBy, setSortBy] = useState<'default' | 'price-asc' | 'price-desc' | 'rating'>(
     'default'
@@ -163,7 +169,12 @@ export function CatalogPage({ products }: CatalogPageProps) {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              isFavorite={favoriteIds.includes(product.id)}
+              onToggleFavorite={onToggleFavorite}
+            />
           ))}
         </div>
       )}
